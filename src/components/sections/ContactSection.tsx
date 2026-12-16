@@ -1,0 +1,391 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import emailjs from "@emailjs/browser";
+import { motion, useReducedMotion } from "motion/react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+  Mail,
+  Send,
+} from "lucide-react";
+import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
+import type { Profile } from "@/types/portfolio";
+
+interface ContactSectionProps {
+  profile: Profile;
+}
+
+interface FieldErrors {
+  name?: string;
+  email?: string;
+  message?: string;
+}
+
+type SubmitStatus = "idle" | "loading" | "success" | "error";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function ContactSection({ profile }: ContactSectionProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [status, setStatus] = useState<SubmitStatus>("idle");
+  const [serverMessage, setServerMessage] = useState("");
+
+  const validate = (): boolean => {
+    const nextErrors: FieldErrors = {};
+    if (name.trim().length < 2) {
+      nextErrors.name = "Please enter your name (at least 2 characters).";
+    }
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      nextErrors.email = "Please enter a valid email address.";
+    }
+    if (message.trim().length < 10) {
+      nextErrors.message = "Please enter a message (at least 10 characters).";
+    }
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setServerMessage("");
+
+    if (!validate()) return;
+
+    setStatus("loading");
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+
+    const serviceId =
+      process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID?.trim() || "";
+    const templateId =
+      process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID?.trim() || "";
+    const publicKey =
+      process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY?.trim() || "";
+    const hasEmailJs = Boolean(serviceId && templateId && publicKey);
+
+    try {
+      const emailJsPromise = hasEmailJs
+        ? emailjs.send(
+            serviceId,
+            templateId,
+            {
+              name: trimmedName,
+              from_name: trimmedName,
+              email: trimmedEmail,
+              from_email: trimmedEmail,
+              reply_to: trimmedEmail,
+              message: trimmedMessage,
+              to_email: publicEmail,
+            },
+            { publicKey }
+          )
+        : null;
+
+      const flaskPromise = fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          message: trimmedMessage,
+        }),
+      }).then(async (res) => {
+        const json = (await res.json()) as {
+          success?: boolean;
+          message?: string;
+        };
+        if (!res.ok || !json.success) {
+          throw new Error(json.message || "Failed to save contact message.");
+        }
+        return json;
+      });
+
+      const [emailResult, flaskResult] = await Promise.allSettled([
+        emailJsPromise ?? Promise.resolve(null),
+        flaskPromise,
+      ]);
+
+      const emailSucceeded = hasEmailJs && emailResult.status === "fulfilled";
+      const flaskSucceeded = flaskResult.status === "fulfilled";
+
+      if (emailSucceeded || (!hasEmailJs && flaskSucceeded)) {
+        setStatus("success");
+        setServerMessage(
+          emailSucceeded
+            ? "Thank you! Your message has been sent straight to my inbox."
+            : "Thank you! Your message has been received."
+        );
+        setName("");
+        setEmail("");
+        setMessage("");
+        setErrors({});
+      } else if (hasEmailJs && emailResult.status === "rejected" && flaskSucceeded) {
+        setStatus("error");
+        setServerMessage(
+          "Saved to admin dashboard, but direct email delivery failed. Please check EmailJS keys."
+        );
+      } else {
+        setStatus("error");
+        setServerMessage(
+          "Unable to send your message right now. Please try again or email me directly."
+        );
+      }
+    } catch {
+      setStatus("error");
+      setServerMessage(
+        "An unexpected error occurred while sending your message. Please try again."
+      );
+    }
+  };
+
+  const publicEmail =
+    profile.socialLinks?.email || "gaikwadabhi246@gmail.com";
+
+  return (
+    <section id="contact" className="relative py-16 sm:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-12 lg:grid-cols-12">
+          {/* Left Info Column */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5"
+          >
+            <p className="font-mono text-xs uppercase tracking-widest text-[#3b82f6]">
+              Get In Touch
+            </p>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+              Let&apos;s build something together
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-zinc-400">
+              Send me a message directly or reach out via email, GitHub, or
+              LinkedIn.
+            </p>
+
+            <div className="mt-8 space-y-3">
+              <a
+                href={`mailto:${publicEmail}`}
+                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#111115] p-4 text-sm text-zinc-200 transition-colors hover:border-[#3b82f6]/50 hover:text-white"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#3b82f6]/15 text-[#3b82f6]">
+                  <Mail className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                    Email
+                  </p>
+                  <p className="font-medium">{publicEmail}</p>
+                </div>
+              </a>
+
+              <div className="flex gap-3">
+                {profile.socialLinks?.github && (
+                  <a
+                    href={profile.socialLinks.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-[#111115] py-3.5 text-sm font-medium text-zinc-200 transition-colors hover:border-[#3b82f6]/50 hover:text-white"
+                  >
+                    <GitHubIcon className="h-4 w-4 text-[#3b82f6]" />
+                    <span>GitHub</span>
+                  </a>
+                )}
+                {profile.socialLinks?.linkedin && (
+                  <a
+                    href={profile.socialLinks.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-[#111115] py-3.5 text-sm font-medium text-zinc-200 transition-colors hover:border-[#3b82f6]/50 hover:text-white"
+                  >
+                    <LinkedInIcon className="h-4 w-4 text-[#3b82f6]" />
+                    <span>LinkedIn</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Right Form Column */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{
+              duration: 0.55,
+              delay: 0.1,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="lg:col-span-7"
+          >
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="rounded-3xl border border-white/10 bg-[#111115] p-6 shadow-2xl shadow-black/50 sm:p-8"
+            >
+              {/* Status Alert */}
+              {status === "success" && (
+                <div
+                  role="status"
+                  className="mb-6 flex items-start gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-300"
+                >
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+                  <span>{serverMessage}</span>
+                </div>
+              )}
+
+              {status === "error" && (
+                <div
+                  role="alert"
+                  className="mb-6 flex items-start gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300"
+                >
+                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
+                  <span>{serverMessage}</span>
+                </div>
+              )}
+
+              <div className="space-y-5">
+                <div>
+                  <label
+                    htmlFor="contact-name"
+                    className="mb-2 block font-mono text-xs uppercase tracking-wider text-zinc-300"
+                  >
+                    Name
+                  </label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                    }}
+                    placeholder="Your full name"
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? "contact-name-error" : undefined}
+                    className="w-full rounded-xl border border-white/12 bg-[#09090b] px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:border-[#3b82f6] focus:outline-none"
+                    required
+                  />
+                  {errors.name && (
+                    <p
+                      id="contact-name-error"
+                      className="mt-1.5 text-xs text-red-400"
+                    >
+                      {errors.name}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-email"
+                    className="mb-2 block font-mono text-xs uppercase tracking-wider text-zinc-300"
+                  >
+                    Email
+                  </label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                    }}
+                    placeholder="you@example.com"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? "contact-email-error" : undefined}
+                    className="w-full rounded-xl border border-white/12 bg-[#09090b] px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:border-[#3b82f6] focus:outline-none"
+                    required
+                  />
+                  {errors.email && (
+                    <p
+                      id="contact-email-error"
+                      className="mt-1.5 text-xs text-red-400"
+                    >
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-message"
+                    className="mb-2 block font-mono text-xs uppercase tracking-wider text-zinc-300"
+                  >
+                    Message
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows={5}
+                    value={message}
+                    onChange={(e) => {
+                      setMessage(e.target.value);
+                      if (errors.message)
+                        setErrors((prev) => ({ ...prev, message: undefined }));
+                    }}
+                    placeholder="Tell me about your project or opportunity..."
+                    aria-invalid={Boolean(errors.message)}
+                    aria-describedby={
+                      errors.message ? "contact-message-error" : undefined
+                    }
+                    className="w-full resize-y rounded-xl border border-white/12 bg-[#09090b] px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:border-[#3b82f6] focus:outline-none"
+                    required
+                  />
+                  {errors.message && (
+                    <p
+                      id="contact-message-error"
+                      className="mt-1.5 text-xs text-red-400"
+                    >
+                      {errors.message}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={status === "loading"}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#3b82f6] px-6 text-sm font-semibold text-white shadow-[0_0_28px_-6px_rgba(59,130,246,0.65)] transition-all hover:bg-[#2563eb] disabled:cursor-not-allowed disabled:opacity-65"
+                >
+                  {status === "loading" ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Sending Message...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" />
+                      <span>Send Message</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </motion.div>
+        </div>
+
+        <footer className="mt-16 flex flex-col items-center justify-between gap-3 border-t border-white/[0.08] pt-8 text-xs text-zinc-500 sm:flex-row">
+          <p>
+            © {new Date().getFullYear()} {profile.name}. All rights reserved.
+          </p>
+          <p className="font-mono">
+            Python Full Stack Developer · JSW Infrastructure
+          </p>
+        </footer>
+      </div>
+    </section>
+  );
+}
