@@ -67,10 +67,50 @@ export function normalizeProject(project: ProjectItem): ProjectItem {
   };
 }
 
+const PORTBIRD_PROJECT: ProjectItem = {
+  id: "proj-7",
+  title: "PortBird – Port Operations Management System",
+  role: "JSW Infrastructure • Python Developer",
+  description:
+    "PortBird is a port operations management system used at JSW to streamline and monitor port activities. It helps manage vessel movements, track operational activities, and improve coordination between port operations teams. The project involves understanding vessel operations, berth activities, navigation systems, maps, and radar-based vessel monitoring.",
+  techStack: ["Python", "Flask", "PostgreSQL"],
+  resolvedScreenshots: Array.from(
+    { length: 12 },
+    (_, i) => `/static/images/${i + 1}.png`
+  ),
+};
+
+const PPE_MANAGEMENT_PROJECT: ProjectItem = {
+  id: "proj-8",
+  title: "PPE Management System",
+  role: "JSW Infrastructure • Python Developer",
+  description:
+    "The PPE Management System is a web-based application used at JSW to manage Personal Protective Equipment (PPE) inventory and distribution. It helps track stock availability, manage employee PPE issuance, monitor expiry dates, and maintain department-wise stock records. The system improves inventory control, workplace safety, and operational efficiency.",
+  techStack: ["Python", "Flask", "PostgreSQL", "HTML", "CSS", "JavaScript"],
+  resolvedScreenshots: Array.from(
+    { length: 5 },
+    (_, i) => `/static/images/${i + 13}.png`
+  ),
+};
+
+const EXTRA_FEATURED_PROJECTS: ProjectItem[] = [
+  PORTBIRD_PROJECT,
+  PPE_MANAGEMENT_PROJECT,
+];
+
 export function normalizePortfolioData(data: PortfolioData): PortfolioData {
-  const projects = (data.projects || [])
+  const normalizedProjects = (data.projects || [])
     .filter((p) => p.title && p.title.trim().toLowerCase() !== "new project")
     .map(normalizeProject);
+
+  const existingTitles = new Set(
+    normalizedProjects.map((p) => p.title.trim().toLowerCase())
+  );
+  const missingFeatured = EXTRA_FEATURED_PROJECTS.filter(
+    (feat) => !existingTitles.has(feat.title.trim().toLowerCase())
+  ).map(normalizeProject);
+
+  const projects = [...missingFeatured, ...normalizedProjects];
 
   return {
     ...data,
@@ -282,7 +322,7 @@ export const FALLBACK_PORTFOLIO_DATA: PortfolioData = normalizePortfolioData({
       duration: "2026 - Present",
       locations: ["JSW Dharmatar", "JSW JNPT"],
       description:
-        "Developing and maintaining full-stack web applications using Python, Flask, Django, and PostgreSQL at JSW Infrastructure. Building REST APIs, implementing backend business logic, integrating databases, and developing dynamic reporting modules for port operations. Working on data processing, SQL queries, application debugging, and performance improvements to ensure accurate operational reports and reliable application workflows.",
+        "Developing and maintaining full-stack web applications—including PortBird (Port Operations Management System) and PPE Management System—using Python, Flask, Django, and PostgreSQL at JSW Infrastructure. Building REST APIs, implementing backend business logic, integrating databases, and developing dynamic reporting modules for port operations. Working on data processing, SQL queries, application debugging, and performance improvements to ensure accurate operational reports and reliable application workflows.",
     },
   ],
   education: [
@@ -320,6 +360,7 @@ export const FALLBACK_PORTFOLIO_DATA: PortfolioData = normalizePortfolioData({
     },
   ],
   projects: [
+    ...EXTRA_FEATURED_PROJECTS,
     {
       id: "proj-1",
       title: "Agriculture Product Selling Website",

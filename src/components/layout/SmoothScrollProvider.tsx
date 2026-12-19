@@ -51,7 +51,70 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
     document.addEventListener("click", handleAnchorClick);
 
+    // Auto-showcase scroll from top to bottom on refresh (unless a hash target is requested)
+    let autoScrollTimer: ReturnType<typeof setTimeout> | null = null;
+    let isAutoScrolling = false;
+    let autoScrollCancelled = Boolean(window.location.hash);
+
+    const removeInteractionListeners = () => {
+      window.removeEventListener("wheel", cancelAutoScroll);
+      window.removeEventListener("touchstart", cancelAutoScroll);
+      window.removeEventListener("pointerdown", cancelAutoScroll);
+      window.removeEventListener("keydown", cancelAutoScroll);
+    };
+
+    function cancelAutoScroll() {
+      if (autoScrollCancelled) return;
+      autoScrollCancelled = true;
+      if (autoScrollTimer) {
+        clearTimeout(autoScrollTimer);
+        autoScrollTimer = null;
+      }
+      if (isAutoScrolling) {
+        isAutoScrolling = false;
+        lenis.scrollTo(lenis.scroll, { immediate: true });
+      }
+      removeInteractionListeners();
+    }
+
+    if (!autoScrollCancelled) {
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "manual";
+      }
+      window.scrollTo(0, 0);
+      lenis.scrollTo(0, { immediate: true });
+
+      window.addEventListener("wheel", cancelAutoScroll, { passive: true });
+      window.addEventListener("touchstart", cancelAutoScroll, { passive: true });
+      window.addEventListener("pointerdown", cancelAutoScroll, { passive: true });
+      window.addEventListener("keydown", cancelAutoScroll, { passive: true });
+
+      autoScrollTimer = setTimeout(() => {
+        if (autoScrollCancelled) return;
+        lenis.resize();
+        const targetBottom = lenis.limit;
+        if (targetBottom <= 0) {
+          removeInteractionListeners();
+          return;
+        }
+
+        isAutoScrolling = true;
+        lenis.scrollTo(targetBottom, {
+          duration: 22,
+          // Gentle ease-in-out curve for readable top-to-bottom showcase scrolling
+          easing: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
+          lock: false,
+          onComplete: () => {
+            isAutoScrolling = false;
+            removeInteractionListeners();
+          },
+        });
+      }, 900);
+    }
+
     return () => {
+      if (autoScrollTimer) clearTimeout(autoScrollTimer);
+      removeInteractionListeners();
       document.removeEventListener("click", handleAnchorClick);
       gsap.ticker.remove(tick);
       lenis.destroy();

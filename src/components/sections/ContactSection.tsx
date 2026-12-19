@@ -36,6 +36,9 @@ export function ContactSection({ profile }: ContactSectionProps) {
   const [status, setStatus] = useState<SubmitStatus>("idle");
   const [serverMessage, setServerMessage] = useState("");
 
+  const publicEmail =
+    profile.socialLinks?.email || "gaikwadabhi246@gmail.com";
+
   const validate = (): boolean => {
     const nextErrors: FieldErrors = {};
     if (name.trim().length < 2) {
@@ -49,6 +52,15 @@ export function ContactSection({ profile }: ContactSectionProps) {
     }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
+  };
+
+  const getEmailJsErrorText = (reason: unknown): string => {
+    if (reason && typeof reason === "object" && "text" in reason) {
+      const text = (reason as { text?: unknown }).text;
+      if (typeof text === "string" && text.trim()) return text.trim();
+    }
+    if (reason instanceof Error && reason.message) return reason.message;
+    return "";
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -69,11 +81,42 @@ export function ContactSection({ profile }: ContactSectionProps) {
       process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID?.trim() || "";
     const publicKey =
       process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY?.trim() || "";
-    const hasEmailJs = Boolean(serviceId && templateId && publicKey);
+
+    const hasValidFormat =
+      Boolean(serviceId && templateId && publicKey) &&
+      ![serviceId, templateId, publicKey].some((val) => /\s/.test(val));
 
     try {
-      const emailJsPromise = hasEmailJs
-        ? emailjs.send(
+      const sendToFlask = async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        try {
+          const res = await fetch("/api/contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: trimmedName,
+              email: trimmedEmail,
+              message: trimmedMessage,
+            }),
+            signal: controller.signal,
+          });
+          const json = (await res.json()) as {
+            success?: boolean;
+            message?: string;
+          };
+          if (!res.ok || !json.success) {
+            throw new Error(json.message || "Failed to save contact message.");
+          }
+          return json;
+        } finally {
+          clearTimeout(timer);
+        }
+      };
+
+      if (hasValidFormat) {
+        try {
+          await emailjs.send(
             serviceId,
             templateId,
             {
@@ -83,61 +126,45 @@ export function ContactSection({ profile }: ContactSectionProps) {
               from_email: trimmedEmail,
               reply_to: trimmedEmail,
               message: trimmedMessage,
+              title: `Portfolio Contact from ${trimmedName}`,
+              time: new Date().toLocaleString(),
               to_email: publicEmail,
             },
             { publicKey }
-          )
-        : null;
+          );
 
-      const flaskPromise = fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: trimmedName,
-          email: trimmedEmail,
-          message: trimmedMessage,
-        }),
-      }).then(async (res) => {
-        const json = (await res.json()) as {
-          success?: boolean;
-          message?: string;
-        };
-        if (!res.ok || !json.success) {
-          throw new Error(json.message || "Failed to save contact message.");
+          setStatus("success");
+          setServerMessage(
+            "Thank you! Your message has been sent straight to my inbox."
+          );
+          setName("");
+          setEmail("");
+          setMessage("");
+          setErrors({});
+          return;
+        } catch (emailErr) {
+          const errDetail = getEmailJsErrorText(emailErr);
+          setStatus("error");
+          setServerMessage(
+            `EmailJS delivery failed${errDetail ? ` (${errDetail})` : ""}. Please verify your EmailJS keys or email ${publicEmail} directly.`
+          );
+          return;
         }
-        return json;
-      });
+      }
 
-      const [emailResult, flaskResult] = await Promise.allSettled([
-        emailJsPromise ?? Promise.resolve(null),
-        flaskPromise,
-      ]);
-
-      const emailSucceeded = hasEmailJs && emailResult.status === "fulfilled";
-      const flaskSucceeded = flaskResult.status === "fulfilled";
-
-      if (emailSucceeded || (!hasEmailJs && flaskSucceeded)) {
+      // Fallback when EmailJS is not yet configured
+      try {
+        await sendToFlask();
         setStatus("success");
-        setServerMessage(
-          emailSucceeded
-            ? "Thank you! Your message has been sent straight to my inbox."
-            : "Thank you! Your message has been received."
-        );
+        setServerMessage("Thank you! Your message has been received.");
         setName("");
         setEmail("");
         setMessage("");
         setErrors({});
-      } else if (hasEmailJs && emailResult.status === "rejected" && flaskSucceeded) {
+      } catch {
         setStatus("error");
         setServerMessage(
-          "Saved to admin dashboard, but direct email delivery failed. Please check EmailJS keys."
-        );
-      } else {
-        setStatus("error");
-        setServerMessage(
-          "Unable to send your message right now. Please try again or email me directly."
+          `EmailJS is not configured yet (check .env.local). Please email me directly at ${publicEmail}.`
         );
       }
     } catch {
@@ -147,9 +174,6 @@ export function ContactSection({ profile }: ContactSectionProps) {
       );
     }
   };
-
-  const publicEmail =
-    profile.socialLinks?.email || "gaikwadabhi246@gmail.com";
 
   return (
     <section id="contact" className="relative py-16 sm:py-24">
