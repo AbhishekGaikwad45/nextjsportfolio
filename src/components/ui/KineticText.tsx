@@ -31,19 +31,18 @@ export function ScrambleText({
     <span
       key={triggerKey}
       className={`inline-flex flex-wrap ${className}`}
-      style={{ perspective: 600 }}
     >
       {text.split("").map((char, idx) => (
         <motion.span
           key={`${triggerKey}-${idx}`}
-          initial={{ y: "105%", rotateX: 42, opacity: 0 }}
-          animate={{ y: "0%", rotateX: 0, opacity: 1 }}
+          initial={{ y: "90%", opacity: 0 }}
+          animate={{ y: "0%", opacity: 1 }}
           transition={{
-            duration: 0.52,
-            delay: baseDelay + idx * 0.028,
+            duration: 0.45,
+            delay: baseDelay + idx * 0.022,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="inline-block origin-bottom"
+          className="inline-block will-change-transform"
         >
           {char === " " ? "\u00A0" : char}
         </motion.span>

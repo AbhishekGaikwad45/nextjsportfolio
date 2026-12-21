@@ -51,17 +51,23 @@ export function CertificationsSection({
   return (
     <section
       id="certifications"
-      className="relative border-b border-white/[0.08] py-16 sm:py-24"
+      className="section-horizon relative py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-12">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-12"
+        >
           <p className="font-mono text-xs uppercase tracking-widest text-[#3b82f6]">
             Credentials
           </p>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
             Certifications
           </h2>
-        </div>
+        </motion.div>
 
         <div className="grid gap-6 md:grid-cols-2">
           {certifications.map((cert, idx) => {

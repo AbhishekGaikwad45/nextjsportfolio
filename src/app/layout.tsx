@@ -48,9 +48,19 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="dark"
+      suppressHydrationWarning
       className={`${jakartaSans.variable} ${jetbrainsMono.variable} dark`}
     >
-      <body className="min-h-screen bg-[#09090b] text-[#fafafa] antialiased selection:bg-[#3b82f6]/30 selection:text-white">
+      <head>
+        <meta name="theme-color" content="#09090b" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;document.documentElement.classList.toggle('dark',t==='dark');}}catch(e){}`,
+          }}
+        />
+      </head>
+      <body className="min-h-screen bg-[var(--bg)] text-[var(--fg)] antialiased selection:bg-[#3b82f6]/30 selection:text-white">
         <MotionProvider>
           <SmoothScrollProvider>{children}</SmoothScrollProvider>
         </MotionProvider>

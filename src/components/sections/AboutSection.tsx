@@ -117,12 +117,16 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
     <section
       id="about"
       ref={sectionRef}
-      className="relative overflow-hidden border-b border-white/[0.08] py-16 sm:py-24"
+      className="section-horizon relative overflow-hidden py-16 sm:py-24"
     >
-      {/* Ambient subtle blue glow */}
+      {/* Ambient subtle blue glow (pure radial gradient, no CSS blur filter) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-32 top-1/2 h-[340px] w-[340px] -translate-y-1/2 rounded-full bg-[#3b82f6]/10 blur-[120px]"
+        style={{
+          background:
+            "radial-gradient(circle at center, rgba(59, 130, 246, 0.12) 0%, transparent 70%)",
+        }}
+        className="pointer-events-none absolute -left-32 top-1/2 h-[420px] w-[420px] -translate-y-1/2"
       />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -200,9 +204,8 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#3b82f6]/40 bg-[#3b82f6]/20 px-3 py-1 font-mono text-xs text-[#93c5fd] backdrop-blur-md"
                   >
                     <span
-                      className={`h-1.5 w-1.5 rounded-full bg-[#60a5fa] ${
-                        prefersReducedMotion ? "" : "animate-pulse"
-                      }`}
+                      className={`h-1.5 w-1.5 rounded-full bg-[#60a5fa] ${prefersReducedMotion ? "" : "animate-pulse"
+                        }`}
                     />
                     Python + JavaScript
                   </motion.span>

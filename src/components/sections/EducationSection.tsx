@@ -204,7 +204,7 @@ export function EducationSection({ education }: EducationSectionProps) {
   return (
     <section
       id="education"
-      className="relative overflow-hidden border-b border-white/[0.08] py-16 sm:py-24"
+      className="section-horizon relative overflow-hidden py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

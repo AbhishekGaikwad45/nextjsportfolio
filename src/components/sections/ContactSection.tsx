@@ -1,16 +1,21 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import emailjs from "@emailjs/browser";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, useScroll } from "motion/react";
 import {
   AlertCircle,
+  ArrowUp,
+  Check,
   CheckCircle2,
+  Copy,
   Loader2,
   Mail,
   Send,
 } from "lucide-react";
+import { useSmoothScroll } from "@/components/layout/SmoothScrollProvider";
 import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
+import { Magnetic } from "@/components/ui/Magnetic";
 import type { Profile } from "@/types/portfolio";
 
 interface ContactSectionProps {
@@ -26,6 +31,76 @@ interface FieldErrors {
 type SubmitStatus = "idle" | "loading" | "success" | "error";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function CopyEmailPill({ email }: { email: string }) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopied(true);
+      timerRef.current = setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${email}`;
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      aria-live="polite"
+      className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[#3b82f6]/50 hover:text-[var(--fg)]"
+    >
+      {copied ? (
+        <Check className="h-3.5 w-3.5 text-emerald-500" />
+      ) : (
+        <Copy className="h-3.5 w-3.5 text-[#3b82f6]" />
+      )}
+      <span>{copied ? "Copied to clipboard" : "Copy email"}</span>
+    </button>
+  );
+}
+
+function CircularBackToTop() {
+  const { scrollYProgress } = useScroll();
+  const { scrollToTarget } = useSmoothScroll();
+
+  return (
+    <Magnetic strength={0.45}>
+      <button
+        type="button"
+        onClick={() => scrollToTarget(0)}
+        aria-label="Back to top"
+        className="group relative grid h-14 w-14 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--fg)] transition-colors hover:border-[#3b82f6] hover:bg-[#3b82f6] hover:text-white"
+      >
+        <svg
+          className="absolute inset-0 -rotate-90"
+          viewBox="0 0 56 56"
+          aria-hidden="true"
+        >
+          <motion.circle
+            cx="28"
+            cy="28"
+            r="26"
+            fill="none"
+            stroke="#3b82f6"
+            strokeWidth="1.5"
+            style={{ pathLength: scrollYProgress }}
+          />
+        </svg>
+        <ArrowUp className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5" />
+      </button>
+    </Magnetic>
+  );
+}
 
 export function ContactSection({ profile }: ContactSectionProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -190,10 +265,10 @@ export function ContactSection({ profile }: ContactSectionProps) {
             <p className="font-mono text-xs uppercase tracking-widest text-[#3b82f6]">
               Get In Touch
             </p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--fg)] sm:text-5xl">
               Let&apos;s build something together
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-zinc-400">
+            <p className="mt-4 text-base leading-relaxed text-[var(--muted)]">
               Send me a message directly or reach out via email, GitHub, or
               LinkedIn.
             </p>
@@ -201,41 +276,49 @@ export function ContactSection({ profile }: ContactSectionProps) {
             <div className="mt-8 space-y-3">
               <a
                 href={`mailto:${publicEmail}`}
-                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#111115] p-4 text-sm text-zinc-200 transition-colors hover:border-[#3b82f6]/50 hover:text-white"
+                className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 text-sm text-[var(--fg-soft)] shadow-sm transition-colors hover:border-[#3b82f6]/50 hover:text-[var(--fg)]"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#3b82f6]/15 text-[#3b82f6]">
                   <Mail className="h-4 w-4" />
                 </span>
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--faint)]">
                     Email
                   </p>
                   <p className="font-medium">{publicEmail}</p>
                 </div>
               </a>
 
+              <div className="flex flex-wrap items-center gap-2.5">
+                <CopyEmailPill email={publicEmail} />
+              </div>
+
               <div className="flex gap-3">
                 {profile.socialLinks?.github && (
-                  <a
-                    href={profile.socialLinks.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-[#111115] py-3.5 text-sm font-medium text-zinc-200 transition-colors hover:border-[#3b82f6]/50 hover:text-white"
-                  >
-                    <GitHubIcon className="h-4 w-4 text-[#3b82f6]" />
-                    <span>GitHub</span>
-                  </a>
+                  <Magnetic className="flex-1" strength={0.2}>
+                    <a
+                      href={profile.socialLinks.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-3.5 text-sm font-medium text-[var(--fg-soft)] shadow-sm transition-colors hover:border-[#3b82f6]/50 hover:text-[var(--fg)]"
+                    >
+                      <GitHubIcon className="h-4 w-4 text-[#3b82f6]" />
+                      <span>GitHub</span>
+                    </a>
+                  </Magnetic>
                 )}
                 {profile.socialLinks?.linkedin && (
-                  <a
-                    href={profile.socialLinks.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-[#111115] py-3.5 text-sm font-medium text-zinc-200 transition-colors hover:border-[#3b82f6]/50 hover:text-white"
-                  >
-                    <LinkedInIcon className="h-4 w-4 text-[#3b82f6]" />
-                    <span>LinkedIn</span>
-                  </a>
+                  <Magnetic className="flex-1" strength={0.2}>
+                    <a
+                      href={profile.socialLinks.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-3.5 text-sm font-medium text-[var(--fg-soft)] shadow-sm transition-colors hover:border-[#3b82f6]/50 hover:text-[var(--fg)]"
+                    >
+                      <LinkedInIcon className="h-4 w-4 text-[#3b82f6]" />
+                      <span>LinkedIn</span>
+                    </a>
+                  </Magnetic>
                 )}
               </div>
             </div>
@@ -256,7 +339,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-3xl border border-white/10 bg-[#111115] p-6 shadow-2xl shadow-black/50 sm:p-8"
+              className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow)] sm:p-8"
             >
               {/* Status Alert */}
               {status === "success" && (
@@ -283,7 +366,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="mb-2 block font-mono text-xs uppercase tracking-wider text-zinc-300"
+                    className="mb-2 block font-mono text-xs uppercase tracking-wider text-[var(--fg-soft)]"
                   >
                     Name
                   </label>
@@ -299,7 +382,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                     placeholder="Your full name"
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? "contact-name-error" : undefined}
-                    className="w-full rounded-xl border border-white/12 bg-[#09090b] px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:border-[#3b82f6] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--fg)] placeholder:text-[var(--faint)] focus:border-[#3b82f6] focus:outline-none"
                     required
                   />
                   {errors.name && (
@@ -315,7 +398,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                 <div>
                   <label
                     htmlFor="contact-email"
-                    className="mb-2 block font-mono text-xs uppercase tracking-wider text-zinc-300"
+                    className="mb-2 block font-mono text-xs uppercase tracking-wider text-[var(--fg-soft)]"
                   >
                     Email
                   </label>
@@ -331,7 +414,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                     placeholder="you@example.com"
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={errors.email ? "contact-email-error" : undefined}
-                    className="w-full rounded-xl border border-white/12 bg-[#09090b] px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:border-[#3b82f6] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--fg)] placeholder:text-[var(--faint)] focus:border-[#3b82f6] focus:outline-none"
                     required
                   />
                   {errors.email && (
@@ -347,7 +430,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="mb-2 block font-mono text-xs uppercase tracking-wider text-zinc-300"
+                    className="mb-2 block font-mono text-xs uppercase tracking-wider text-[var(--fg-soft)]"
                   >
                     Message
                   </label>
@@ -366,7 +449,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                     aria-describedby={
                       errors.message ? "contact-message-error" : undefined
                     }
-                    className="w-full resize-y rounded-xl border border-white/12 bg-[#09090b] px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:border-[#3b82f6] focus:outline-none"
+                    className="w-full resize-y rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--fg)] placeholder:text-[var(--faint)] focus:border-[#3b82f6] focus:outline-none"
                     required
                   />
                   {errors.message && (
@@ -382,7 +465,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                 <button
                   type="submit"
                   disabled={status === "loading"}
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#3b82f6] px-6 text-sm font-semibold text-white shadow-[0_0_28px_-6px_rgba(59,130,246,0.65)] transition-all hover:bg-[#2563eb] disabled:cursor-not-allowed disabled:opacity-65"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#3b82f6] px-6 text-sm font-semibold text-white shadow-[0_0_28px_-6px_rgba(59,130,246,0.65)] transition-all hover:-translate-y-0.5 hover:bg-[#2563eb] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-65"
                 >
                   {status === "loading" ? (
                     <>
@@ -401,13 +484,21 @@ export function ContactSection({ profile }: ContactSectionProps) {
           </motion.div>
         </div>
 
-        <footer className="mt-16 flex flex-col items-center justify-between gap-3 border-t border-white/[0.08] pt-8 text-xs text-zinc-500 sm:flex-row">
-          <p>
-            © {new Date().getFullYear()} {profile.name}. All rights reserved.
-          </p>
-          <p className="font-mono">
-            Python Full Stack Developer · JSW Infrastructure
-          </p>
+        <footer className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-[var(--line)] pt-8 text-xs text-[var(--muted)] sm:flex-row">
+          <div>
+            <p>
+              © {new Date().getFullYear()} {profile.name}. All rights reserved.
+            </p>
+            <p className="mt-1 font-mono text-[11px] text-[var(--faint)]">
+              Python Full Stack Developer · JSW Infrastructure
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--faint)]">
+              Back to top
+            </span>
+            <CircularBackToTop />
+          </div>
         </footer>
       </div>
     </section>
