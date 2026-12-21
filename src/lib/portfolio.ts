@@ -67,16 +67,29 @@ export function normalizeProject(project: ProjectItem): ProjectItem {
   };
 }
 
-const PORTBIRD_PROJECT: ProjectItem = {
+const PORTBIRD_DHARMATAR_PROJECT: ProjectItem = {
   id: "proj-7",
-  title: "PortBird – Port Operations Management System",
-  role: "JSW Infrastructure • Python Developer",
+  title: "PortBird (JSW Dharmatar) – Port Operations System",
+  role: "JSW Dharmatar • Python Developer",
   description:
-    "PortBird is a port operations management system used at JSW to streamline and monitor port activities. It helps manage vessel movements, track operational activities, and improve coordination between port operations teams. The project involves understanding vessel operations, berth activities, navigation systems, maps, and radar-based vessel monitoring.",
+    "PortBird for JSW Dharmatar Port streamlines and monitors port activities—managing mother vessel movements, MBC and barge timings, two-hour discharge reports, tug utilization, cargo matrices, and navigation/berth coordination between port operations teams.",
   techStack: ["Python", "Flask", "PostgreSQL"],
   resolvedScreenshots: Array.from(
-    { length: 12 },
+    { length: 8 },
     (_, i) => `/static/images/${i + 1}.png`
+  ),
+};
+
+const PORTBIRD_JNPT_PROJECT: ProjectItem = {
+  id: "proj-9",
+  title: "PortBird (JSW JNPT) – Liquid Terminal Operations",
+  role: "JSW JNPT • Python Developer",
+  description:
+    "PortBird for JSW JNPT Liquid Terminal monitors liquid cargo operations, live jetty occupancy, daily performance reports (DPR), vessel call reports, berth plans, and throughput analytics to coordinate terminal operations teams.",
+  techStack: ["Python", "Flask", "PostgreSQL"],
+  resolvedScreenshots: Array.from(
+    { length: 4 },
+    (_, i) => `/static/images/${i + 9}.png`
   ),
 };
 
@@ -94,7 +107,8 @@ const PPE_MANAGEMENT_PROJECT: ProjectItem = {
 };
 
 const EXTRA_FEATURED_PROJECTS: ProjectItem[] = [
-  PORTBIRD_PROJECT,
+  PORTBIRD_DHARMATAR_PROJECT,
+  PORTBIRD_JNPT_PROJECT,
   PPE_MANAGEMENT_PROJECT,
 ];
 
