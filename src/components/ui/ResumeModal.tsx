@@ -26,6 +26,7 @@ interface ResumeTrack {
   title: string;
   badge: string;
   headline: string;
+  pdfUrl: string;
   summary: string;
   skills: string[];
   experience: {
@@ -48,6 +49,7 @@ const RESUME_TRACKS: ResumeTrack[] = [
     title: "Full Stack Java",
     badge: "Java · Spring Boot",
     headline: "Full Stack Java Developer",
+    pdfUrl: "/static/java_resume.pdf",
     summary:
       "Full Stack Developer experienced in building structured Java backend services with Spring Boot and Spring Data JPA alongside responsive React frontends and relational SQL databases.",
     skills: [
@@ -91,6 +93,7 @@ const RESUME_TRACKS: ResumeTrack[] = [
     title: "Full Stack Python",
     badge: "Python · Flask · Django",
     headline: "Full Stack Python Developer",
+    pdfUrl: "/static/Python_Resume.pdf",
     summary:
       "Software Developer at JSW Infrastructure building scalable enterprise operations, reporting, and safety management platforms using Python, Flask, Django, PostgreSQL, and modern web frontends.",
     skills: [
@@ -139,6 +142,7 @@ const RESUME_TRACKS: ResumeTrack[] = [
     title: "MERN Stack",
     badge: "MongoDB · Express · React · Node",
     headline: "MERN Stack Full Stack Developer",
+    pdfUrl: "/static/MERN_Stack_Developer.pdf",
     summary:
       "Full Stack Web Developer specializing in MongoDB, Express.js, React.js, and Node.js applications with JWT authentication, RESTful APIs, and responsive user-friendly interfaces.",
     skills: [
@@ -524,16 +528,16 @@ export function ResumeModal({ isOpen, onClose, resumeUrl }: ResumeModalProps) {
 
               <div className="flex flex-wrap items-center gap-2.5">
                 <a
-                  href={resumeUrl}
+                  href={activeTrack.pdfUrl || resumeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--fg-soft)] transition-colors hover:border-[#3b82f6]/50 hover:text-[var(--fg)]"
                 >
                   <ExternalLink className="h-3.5 w-3.5 text-[#3b82f6]" />
-                  <span>Open Resume PDF</span>
+                  <span>Open {activeTrack.title} PDF</span>
                 </a>
                 <a
-                  href={resumeUrl}
+                  href={activeTrack.pdfUrl || resumeUrl}
                   download
                   className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--fg-soft)] transition-colors hover:border-[#3b82f6]/50 hover:text-[var(--fg)]"
                 >

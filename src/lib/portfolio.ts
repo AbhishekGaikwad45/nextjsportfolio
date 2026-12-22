@@ -286,7 +286,7 @@ export const FALLBACK_PORTFOLIO_DATA: PortfolioData = normalizePortfolioData({
     ],
     profilePhotoUrl: "/static/images/abhishek-ai-corporate.jpg",
     photoUrl: "/static/images/abhishek-ai-corporate.jpg",
-    resumeUrl: "/static/Abhishek Gaikwad Resume.pdf",
+    resumeUrl: "/static/Python_Resume.pdf",
     socialLinks: {
       linkedin: "https://www.linkedin.com/in/abhishek-gaikwad-b6819731b/",
       github: "https://github.com/AbhishekGaikwad45",
