@@ -6,9 +6,13 @@ import {
   AnimatePresence,
   animate,
   motion,
+  useAnimationFrame,
+  useInView,
   useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useTransform,
+  type MotionValue,
   type PanInfo,
 } from "motion/react";
 import {
@@ -29,16 +33,159 @@ interface ProjectCarouselProps {
   projects: ProjectItem[];
 }
 
-function getCircularOffset(
-  index: number,
-  activeIndex: number,
-  total: number
-): number {
-  let diff = index - activeIndex;
-  const half = total / 2;
-  if (diff > half) diff -= total;
-  if (diff < -half) diff += total;
-  return diff;
+type BreakpointMode = "xs" | "mobile" | "tablet" | "desktop";
+
+function normalizeAngle(deg: number): number {
+  return ((((deg % 360) + 540) % 360) - 180);
+}
+
+interface RingCardProps {
+  project: ProjectItem;
+  index: number;
+  total: number;
+  radius: number;
+  ringRotation: MotionValue<number>;
+  cardWidth: number;
+  cardHeight: number;
+  isFront: boolean;
+  isPaused: boolean;
+  prefersReducedMotion: boolean | null;
+  onHoverChange: (hovered: boolean) => void;
+  onSelect: (project: ProjectItem, shotIndex: number) => void;
+}
+
+function RingCard({
+  project,
+  index,
+  total,
+  radius,
+  ringRotation,
+  cardWidth,
+  cardHeight,
+  isFront,
+  isPaused,
+  prefersReducedMotion,
+  onHoverChange,
+  onSelect,
+}: RingCardProps) {
+  const baseAngle = (360 / Math.max(total, 1)) * index;
+  const shots = project.resolvedScreenshots || [];
+  const [shotIdx, setShotIdx] = useState(0);
+
+  // Cycle through project screenshots every 3 seconds when active/playing
+  useEffect(() => {
+    if (prefersReducedMotion || isPaused || shots.length <= 1) return;
+    const interval = setInterval(() => {
+      setShotIdx((prev) => (prev + 1) % shots.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [isPaused, prefersReducedMotion, shots.length]);
+
+  const frontFactor = useTransform(ringRotation, (rot) => {
+    const eff = normalizeAngle(baseAngle + rot);
+    return Math.max(0, Math.cos((eff * Math.PI) / 180));
+  });
+
+  const scale = useTransform(frontFactor, [0, 1], [0.85, 1.12]);
+  const opacity = useTransform(frontFactor, [0, 1], [0.38, 1]);
+
+  const currentShot = shots[shotIdx % Math.max(shots.length, 1)];
+
+  return (
+    <div
+      style={{
+        width: cardWidth,
+        height: cardHeight,
+        marginLeft: -cardWidth / 2,
+        marginTop: -cardHeight / 2,
+        transform: `rotateY(${baseAngle}deg) translateZ(${radius}px)`,
+        transformStyle: "preserve-3d",
+      }}
+      className="absolute left-1/2 top-1/2"
+    >
+      <motion.article
+        style={{
+          scale: prefersReducedMotion ? (isFront ? 1.08 : 0.88) : scale,
+          opacity: prefersReducedMotion ? (isFront ? 1 : 0.45) : opacity,
+          transformStyle: "preserve-3d",
+        }}
+        onMouseEnter={() => onHoverChange(true)}
+        onMouseLeave={() => onHoverChange(false)}
+        onClick={() => onSelect(project, shotIdx)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelect(project, shotIdx);
+          }
+        }}
+        aria-label={`Inspect ${project.title}`}
+        className={`group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-[#111115] transition-colors duration-300 focus:outline-none ${
+          isFront
+            ? "border-[#3b82f6]/70 shadow-[0_24px_60px_-12px_rgba(59,130,246,0.45)] ring-1 ring-[#3b82f6]/35"
+            : "border-white/15 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.85)] hover:border-[#3b82f6]/55"
+        }`}
+      >
+        <div className="relative h-full w-full overflow-hidden bg-zinc-950">
+          {currentShot ? (
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${project.id}-${shotIdx}`}
+                initial={prefersReducedMotion ? false : { opacity: 0.4 }}
+                animate={{ opacity: 1 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0.4 }}
+                transition={{ duration: 0.35 }}
+                className="relative h-full w-full"
+              >
+                <Image
+                  src={currentShot}
+                  alt={`${project.title} preview ${shotIdx + 1}`}
+                  fill
+                  priority={index < 3}
+                  draggable={false}
+                  sizes="(max-width: 640px) 185px, (max-width: 1024px) 230px, 280px"
+                  className="pointer-events-none object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                />
+              </motion.div>
+            </AnimatePresence>
+          ) : (
+            <div className="flex h-full items-center justify-center font-mono text-xs text-zinc-600">
+              No Preview
+            </div>
+          )}
+
+          {/* Top subtle badge on hover / front */}
+          <div
+            className={`pointer-events-none absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/75 px-2 py-0.5 font-mono text-[10px] text-zinc-200 backdrop-blur-md transition-opacity ${
+              isFront ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+            }`}
+          >
+            <Maximize2 className="h-2.5 w-2.5 text-[#3b82f6]" />
+            <span>Details</span>
+          </div>
+
+          {/* Bottom gradient & project title */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#09090b] via-[#09090b]/85 to-transparent"
+          />
+
+          <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
+            <p className="truncate text-xs font-bold text-white sm:text-sm">
+              {project.title}
+            </p>
+            {shots.length > 0 && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-black/75 px-2 py-0.5 font-mono text-[10px] text-zinc-200 backdrop-blur-md">
+                <Images className="h-2.5 w-2.5 text-[#3b82f6]" />
+                {shots.length}
+              </span>
+            )}
+          </div>
+        </div>
+      </motion.article>
+    </div>
+  );
 }
 
 export function ProjectCarousel({ projects }: ProjectCarouselProps) {
@@ -47,111 +194,154 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [isCompact, setIsCompact] = useState(false);
+  const [breakpoint, setBreakpoint] = useState<BreakpointMode>("desktop");
   const [modalState, setModalState] = useState<{
     project: ProjectItem;
     shotIndex: number;
   } | null>(null);
 
-  const dragX = useMotionValue(0);
-  const dragRotateZ = useTransform(dragX, [-260, 0, 260], [-8, 0, 8]);
-  const dragRotateY = useTransform(dragX, [-260, 0, 260], [14, 0, -14]);
-
-  const dragDistanceRef = useRef(0);
+  const ringRotation = useMotionValue(0);
+  const galleryRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(galleryRef, { once: true, amount: 0.25 });
+  const isIntroSpinningRef = useRef(false);
+  const hasRunIntroRef = useRef(false);
+  const activeIndexRef = useRef(0);
+  const dragStartRotRef = useRef(0);
+  const dragMovedRef = useRef(false);
   const total = projects.length;
 
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const update = () => setIsCompact(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
-  const rotateCarousel = useCallback(
-    (mode: "next" | "prev") => {
-      if (total <= 1) return;
-      setActiveIndex((prev) =>
-        mode === "next" ? (prev + 1) % total : (prev - 1 + total) % total
-      );
-      animate(dragX, 0, {
-        type: "spring",
-        stiffness: 300,
-        damping: 28,
-      });
-    },
-    [dragX, total]
-  );
-
-  // Auto-rotate rounding cards every 2 seconds when active
+  // Perform 6 fast 360-degree rounds when first scrolled into view, then settle into showcase
   useEffect(() => {
     if (
+      !isInView ||
+      hasRunIntroRef.current ||
       prefersReducedMotion ||
-      !isAutoPlaying ||
-      isHovered ||
-      isDragging ||
-      modalState ||
       total <= 1
     ) {
       return;
     }
+    hasRunIntroRef.current = true;
+    isIntroSpinningRef.current = true;
 
-    const timer = setTimeout(() => {
-      rotateCarousel("next");
-    }, 2000);
-
-    return () => clearTimeout(timer);
-  }, [
-    activeIndex,
-    isAutoPlaying,
-    isDragging,
-    isHovered,
-    modalState,
-    prefersReducedMotion,
-    rotateCarousel,
-    total,
-  ]);
-
-  const jumpToProject = (idx: number) => {
-    if (idx === activeIndex) return;
-    setActiveIndex(idx);
-    animate(dragX, 0, {
-      type: "spring",
-      stiffness: 300,
-      damping: 28,
+    const controls = animate(ringRotation, -360 * 6, {
+      duration: 2.8,
+      ease: [0.16, 1, 0.3, 1],
+      onComplete: () => {
+        isIntroSpinningRef.current = false;
+      },
     });
-  };
 
-  const handleDragStart = () => {
-    dragDistanceRef.current = 0;
+    return () => {
+      controls.stop();
+      isIntroSpinningRef.current = false;
+    };
+  }, [isInView, prefersReducedMotion, ringRotation, total]);
+
+  useEffect(() => {
+    const updateBreakpoint = () => {
+      const w = window.innerWidth;
+      if (w < 420) setBreakpoint("xs");
+      else if (w < 640) setBreakpoint("mobile");
+      else if (w < 1024) setBreakpoint("tablet");
+      else setBreakpoint("desktop");
+    };
+    updateBreakpoint();
+    window.addEventListener("resize", updateBreakpoint);
+    return () => window.removeEventListener("resize", updateBreakpoint);
+  }, []);
+
+  // Track whichever project is currently closest to the front (0 deg)
+  useMotionValueEvent(ringRotation, "change", (latest) => {
+    if (total <= 1) return;
+    let closestIdx = 0;
+    let smallestAbs = Infinity;
+    const step = 360 / total;
+    for (let i = 0; i < total; i++) {
+      const eff = Math.abs(normalizeAngle(i * step + latest));
+      if (eff < smallestAbs) {
+        smallestAbs = eff;
+        closestIdx = i;
+      }
+    }
+    if (closestIdx !== activeIndexRef.current) {
+      activeIndexRef.current = closestIdx;
+      setActiveIndex(closestIdx);
+    }
+  });
+
+  // Continuous smooth 360-degree 3D rotation
+  const isPaused =
+    Boolean(prefersReducedMotion) ||
+    !isAutoPlaying ||
+    isHovered ||
+    isDragging ||
+    Boolean(modalState) ||
+    total <= 1;
+
+  useAnimationFrame((_, delta) => {
+    if (isPaused || isIntroSpinningRef.current) return;
+    // ~14 deg/sec -> smooth continuous 3D circular rotation
+    const degreesPerMs = 14 / 1000;
+    ringRotation.set(ringRotation.get() - delta * degreesPerMs);
+  });
+
+  const rotateToIndex = useCallback(
+    (targetIdx: number) => {
+      if (total <= 1) return;
+      const step = 360 / total;
+      const current = ringRotation.get();
+      const desiredMod = -targetIdx * step;
+      const diff = normalizeAngle(desiredMod - current);
+      animate(ringRotation, current + diff, {
+        type: "spring",
+        stiffness: 160,
+        damping: 24,
+      });
+      activeIndexRef.current = targetIdx;
+      setActiveIndex(targetIdx);
+    },
+    [ringRotation, total]
+  );
+
+  const rotateCarousel = useCallback(
+    (mode: "next" | "prev") => {
+      if (total <= 1) return;
+      const nextIdx =
+        mode === "next"
+          ? (activeIndexRef.current + 1) % total
+          : (activeIndexRef.current - 1 + total) % total;
+      rotateToIndex(nextIdx);
+    },
+    [rotateToIndex, total]
+  );
+
+  const handlePanStart = () => {
+    dragMovedRef.current = false;
+    dragStartRotRef.current = ringRotation.get();
     setIsDragging(true);
   };
 
-  const handleDrag = (
+  const handlePan = (
     _: MouseEvent | TouchEvent | PointerEvent,
     info: PanInfo
   ) => {
-    dragDistanceRef.current = Math.max(
-      dragDistanceRef.current,
-      Math.abs(info.offset.x)
-    );
+    if (Math.abs(info.offset.x) > 6) {
+      dragMovedRef.current = true;
+    }
+    ringRotation.set(dragStartRotRef.current + info.offset.x * 0.32);
   };
 
-  const handleDragEnd = (
+  const handlePanEnd = (
     _: MouseEvent | TouchEvent | PointerEvent,
     info: PanInfo
   ) => {
     setIsDragging(false);
-    const passedThreshold =
-      Math.abs(info.offset.x) > 75 || Math.abs(info.velocity.x) > 360;
-
-    if (passedThreshold && total > 1) {
-      rotateCarousel(info.offset.x < 0 ? "next" : "prev");
-    } else {
-      animate(dragX, 0, {
+    if (Math.abs(info.velocity.x) > 120) {
+      const projected = ringRotation.get() + info.velocity.x * 0.08;
+      animate(ringRotation, projected, {
         type: "spring",
-        stiffness: 420,
-        damping: 28,
+        stiffness: 120,
+        damping: 22,
       });
     }
   };
@@ -177,197 +367,130 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
   const activeProject = projects[activeIndex];
   const activeShots = activeProject.resolvedScreenshots || [];
 
+  // Responsive 3D ring geometry across xs, mobile, tablet, and desktop
+  const cardWidth =
+    breakpoint === "xs"
+      ? 152
+      : breakpoint === "mobile"
+        ? 180
+        : breakpoint === "tablet"
+          ? 230
+          : 280;
+  const cardHeight =
+    breakpoint === "xs"
+      ? 114
+      : breakpoint === "mobile"
+        ? 135
+        : breakpoint === "tablet"
+          ? 165
+          : 195;
+  const radius =
+    total <= 1
+      ? 0
+      : breakpoint === "xs"
+        ? Math.max(118, Math.min(168, total * 26))
+        : breakpoint === "mobile"
+          ? Math.max(140, Math.min(205, total * 32))
+          : breakpoint === "tablet"
+            ? Math.max(200, Math.min(310, total * 44))
+            : Math.max(265, Math.min(430, total * 56));
+  const stagePerspective =
+    breakpoint === "xs" ? 780 : breakpoint === "mobile" ? 950 : breakpoint === "tablet" ? 1200 : 1400;
+
   return (
     <div
+      ref={galleryRef}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
       aria-roledescription="carousel"
-      aria-label="Featured projects rounding cards"
+      aria-label="3D rotating circular project gallery"
       className="focus:outline-none"
     >
-      {/* TOP: 3D Rounding Cards Stage */}
-      <div
-        style={{ perspective: 1500 }}
-        className="relative mx-auto flex h-[300px] w-full max-w-6xl items-center justify-center overflow-hidden px-2 select-none sm:h-[360px]"
+      {/* TOP: 3D Circular Rotating Ring Stage */}
+      <motion.div
+        onPanStart={total > 1 ? handlePanStart : undefined}
+        onPan={total > 1 ? handlePan : undefined}
+        onPanEnd={total > 1 ? handlePanEnd : undefined}
+        style={{
+          perspective: stagePerspective,
+          touchAction: "pan-y",
+        }}
+        className="relative mx-auto flex h-[240px] w-full max-w-6xl cursor-grab items-center justify-center overflow-hidden select-none active:cursor-grabbing min-[420px]:h-[275px] sm:h-[330px] lg:h-[390px]"
       >
-        {projects.map((proj, idx) => {
-          const rel = getCircularOffset(idx, activeIndex, total);
-          const absRel = Math.abs(rel);
-          if (absRel > 2) return null;
+        {/* Subtle cinematic radial glow beneath the 3D ring */}
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0.05) 45%, transparent 72%)",
+          }}
+          className="pointer-events-none absolute inset-x-10 bottom-2 top-8 -z-10"
+        />
 
-          const isFront = rel === 0;
-          const shots = proj.resolvedScreenshots || [];
-          const coverShot = shots[0];
+        {/* Subtle circular orbital floor track */}
+        <div
+          aria-hidden="true"
+          style={{
+            width: radius * 2,
+            height: radius * 2,
+            transform: "rotateX(82deg) translateZ(-95px)",
+          }}
+          className="pointer-events-none absolute rounded-full border border-[#3b82f6]/15 shadow-[0_0_40px_rgba(59,130,246,0.12)]"
+        />
 
-          // Curved orbital arc geometry (side cards curve cleanly back & down)
-          const step1 = isCompact ? 115 : 270;
-          const step2 = isCompact ? 195 : 460;
-          const targetX =
-            absRel === 0 ? 0 : Math.sign(rel) * (absRel === 1 ? step1 : step2);
-          const targetY = absRel === 0 ? 0 : absRel === 1 ? 16 : 38;
-          const targetScale = absRel === 0 ? 1 : absRel === 1 ? 0.78 : 0.6;
-          const targetRotateY = absRel === 0 ? 0 : rel * -22;
-          const targetRotateZ = absRel === 0 ? 0 : rel * 3;
-          const targetOpacity = absRel === 0 ? 1 : absRel === 1 ? 0.72 : 0.34;
-          const zIndex = 40 - absRel * 10;
-
-          const loopShots =
-            isFront && shots.length > 1 && !prefersReducedMotion
-              ? [...shots, ...shots]
-              : shots;
-          const loopDuration = `${Math.max(shots.length * 4.5, 10)}s`;
-
-          return (
-            <motion.article
+        {/* 3D Ring Wrapper */}
+        <motion.div
+          style={{
+            rotateX: -5,
+            rotateY: ringRotation,
+            transformStyle: "preserve-3d",
+          }}
+          className="relative h-full w-full"
+        >
+          {projects.map((proj, idx) => (
+            <RingCard
               key={proj.id}
-              style={{
-                zIndex,
-                transformStyle: "preserve-3d",
+              project={proj}
+              index={idx}
+              total={total}
+              radius={radius}
+              ringRotation={ringRotation}
+              cardWidth={cardWidth}
+              cardHeight={cardHeight}
+              isFront={idx === activeIndex}
+              isPaused={isPaused}
+              prefersReducedMotion={prefersReducedMotion}
+              onHoverChange={setIsHovered}
+              onSelect={(selectedProj, shotIndex) => {
+                if (dragMovedRef.current) return;
+                const selectedIdx = projects.findIndex(
+                  (p) => p.id === selectedProj.id
+                );
+                if (selectedIdx >= 0 && selectedIdx !== activeIndexRef.current) {
+                  rotateToIndex(selectedIdx);
+                }
+                setModalState({ project: selectedProj, shotIndex });
               }}
-              animate={{
-                x: targetX,
-                y: targetY,
-                scale: targetScale,
-                rotateY: targetRotateY,
-                rotateZ: targetRotateZ,
-                opacity: targetOpacity,
-              }}
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0.01 }
-                  : { type: "spring", stiffness: 220, damping: 26 }
-              }
-              className="absolute flex h-[255px] w-[88%] max-w-[540px] sm:h-[315px] sm:w-[520px]"
-            >
-              <motion.div
-                style={{
-                  x: isFront ? dragX : 0,
-                  rotateZ: isFront ? dragRotateZ : 0,
-                  rotateY: isFront ? dragRotateY : 0,
-                  touchAction: isFront ? "pan-y" : "auto",
-                }}
-                drag={isFront && total > 1 ? "x" : false}
-                dragElastic={0.5}
-                dragMomentum={false}
-                onDragStart={isFront ? handleDragStart : undefined}
-                onDrag={isFront ? handleDrag : undefined}
-                onDragEnd={isFront ? handleDragEnd : undefined}
-                whileDrag={{ cursor: "grabbing" }}
-                onClick={() => {
-                  if (!isFront) {
-                    jumpToProject(idx);
-                  } else if (dragDistanceRef.current < 8) {
-                    setModalState({ project: proj, shotIndex: 0 });
-                  }
-                }}
-                className={`relative flex h-full w-full flex-col overflow-hidden rounded-3xl border bg-[#111115] shadow-2xl shadow-black/80 ${
-                  isFront
-                    ? "cursor-grab border-[#3b82f6]/55 ring-1 ring-[#3b82f6]/25"
-                    : "cursor-pointer border-white/12 hover:border-[#3b82f6]/50"
-                }`}
-              >
-                {/* Visual Screenshots Area */}
-                <div className="relative h-full w-full overflow-hidden bg-zinc-950">
-                  {isFront && shots.length > 1 && !prefersReducedMotion ? (
-                    <div
-                      className="animate-screenshot-round h-full items-center gap-3 px-3 pb-12 pt-3"
-                      style={{
-                        animationDuration: loopDuration,
-                        animationPlayState:
-                          isAutoPlaying && !modalState ? "running" : "paused",
-                      }}
-                    >
-                      {loopShots.map((shot, sIdx) => {
-                        const realIdx = sIdx % shots.length;
-                        return (
-                          <button
-                            key={`${proj.id}-shot-${sIdx}`}
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (dragDistanceRef.current < 8) {
-                                setModalState({
-                                  project: proj,
-                                  shotIndex: realIdx,
-                                });
-                              }
-                            }}
-                            aria-label={`Open ${proj.title} screenshot ${realIdx + 1} in full view`}
-                            className="group/shot relative h-full w-[280px] shrink-0 overflow-hidden rounded-2xl border border-white/12 bg-zinc-900 transition-colors hover:border-[#3b82f6] sm:w-[375px]"
-                          >
-                            <Image
-                              src={shot}
-                              alt={`${proj.title} screenshot ${realIdx + 1}`}
-                              fill
-                              priority={realIdx < 2}
-                              draggable={false}
-                              sizes="(max-width: 640px) 280px, 375px"
-                              className="pointer-events-none object-cover object-top transition-transform duration-300 group-hover/shot:scale-[1.03]"
-                            />
-                            <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/75 px-2.5 py-0.5 font-mono text-[10px] text-zinc-200 opacity-0 backdrop-blur-md transition-opacity group-hover/shot:opacity-100">
-                              <Maximize2 className="h-2.5 w-2.5 text-[#3b82f6]" />
-                              Full View
-                            </span>
-                            <span className="pointer-events-none absolute bottom-2 left-2 rounded-full border border-white/10 bg-black/70 px-2 py-0.5 font-mono text-[10px] text-zinc-300 backdrop-blur-md">
-                              {realIdx + 1}/{shots.length}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : coverShot ? (
-                    <Image
-                      src={coverShot}
-                      alt={`${proj.title} preview`}
-                      fill
-                      priority={isFront}
-                      draggable={false}
-                      sizes="(max-width: 768px) 88vw, 520px"
-                      className="pointer-events-none object-cover object-top"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-zinc-600">
-                      No Preview
-                    </div>
-                  )}
-
-                  {/* Clean bottom caption gradient — zero messy overlapping body text on side cards */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#09090b] via-[#09090b]/80 to-transparent"
-                  />
-
-                  <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
-                    <p className="truncate text-sm font-bold text-white sm:text-base">
-                      {proj.title}
-                    </p>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-2.5 py-0.5 font-mono text-[11px] text-zinc-200 backdrop-blur-md">
-                      <Images className="h-3 w-3 text-[#3b82f6]" />
-                      {shots.length}
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
-            </motion.article>
-          );
-        })}
-      </div>
+            />
+          ))}
+        </motion.div>
+      </motion.div>
 
       {/* BELOW: Active Project Info & Controls Panel */}
-      <div className="mx-auto mt-6 max-w-4xl rounded-3xl border border-white/10 bg-[#111115] p-6 shadow-2xl shadow-black/50 sm:p-8">
+      <div className="mx-auto mt-5 max-w-4xl rounded-3xl border border-white/10 bg-[#111115] p-4 shadow-2xl shadow-black/50 sm:mt-6 sm:p-6 lg:p-8">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeProject.id}
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+            exit={
+              prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }
+            }
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#60a5fa]">
-                <span>Project Deck</span>
+                <span>3D Ring Showcase</span>
                 <span className="text-zinc-600">/</span>
                 <span className="text-zinc-400">
                   {String(activeIndex + 1).padStart(2, "0")} of{" "}
@@ -459,7 +582,7 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
               type="button"
               onClick={() => setIsAutoPlaying((prev) => !prev)}
               aria-label={
-                isAutoPlaying ? "Pause image stream" : "Play image stream"
+                isAutoPlaying ? "Pause 3D ring rotation" : "Play 3D ring rotation"
               }
               className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/12 bg-[#09090b] px-3.5 text-xs font-medium text-zinc-300 transition-colors hover:border-[#3b82f6]/50 hover:text-white"
             >
@@ -483,7 +606,7 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
               <button
                 key={proj.id}
                 type="button"
-                onClick={() => jumpToProject(idx)}
+                onClick={() => rotateToIndex(idx)}
                 aria-label={`Show project ${idx + 1}: ${proj.title}`}
                 aria-current={idx === activeIndex ? "true" : undefined}
                 className={`h-2 rounded-full transition-all ${
@@ -500,7 +623,7 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
             onClick={() =>
               setModalState({ project: activeProject, shotIndex: 0 })
             }
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#3b82f6] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#2563eb]"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#3b82f6] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#2563eb] sm:w-auto"
           >
             <Maximize2 className="h-3.5 w-3.5" />
             <span>Inspect ({activeShots.length})</span>

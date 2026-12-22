@@ -7,6 +7,7 @@ import {
   useAnimationControls,
   useMotionValue,
   useReducedMotion,
+  useScroll,
   useSpring,
   useTransform,
 } from "motion/react";
@@ -47,8 +48,24 @@ export function DeveloperIdCard({
 }: DeveloperIdCardProps) {
   const prefersReducedMotion = useReducedMotion();
   const theme = useTheme();
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [isFlipped, setIsFlipped] = useState(false);
+
+  // Scroll-driven up-to-down full lanyard unroll (starting from About) + single 360° flip
+  const { scrollYProgress } = useScroll({
+    target: wrapperRef,
+    offset: ["start 115%", "start 15%"],
+  });
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 22,
+    mass: 0.55,
+  });
+  const dropY = useTransform(smoothScroll, [0, 0.55], [-160, 0]);
+  const cardOpacity = useTransform(smoothScroll, [0, 0.2], [0, 1]);
+  const lanyardScaleY = useTransform(smoothScroll, [0, 0.55], [0, 1]);
+  const scrollFlipY = useTransform(smoothScroll, [0.45, 0.98], [0, 360]);
 
   const pointerX = useMotionValue(0.5);
   const pointerY = useMotionValue(0.5);
@@ -95,7 +112,10 @@ export function DeveloperIdCard({
   const publicEmail = profile.socialLinks?.email || "gaikwadabhi246@gmail.com";
 
   return (
-    <div className="relative mx-auto flex max-w-[335px] flex-col items-center sm:max-w-[350px]">
+    <div
+      ref={wrapperRef}
+      className="relative mx-auto flex w-full max-w-[310px] flex-col items-center sm:max-w-[350px]"
+    >
       {/* Soft radial studio aura (pure CSS gradient, no blur filter) */}
       <div
         aria-hidden="true"
@@ -106,34 +126,72 @@ export function DeveloperIdCard({
         className="pointer-events-none absolute -inset-8 top-10 -z-10"
       />
 
-      {/* Woven Lanyard Strap + Metal Clasp */}
+      {/* Full Woven Lanyard Strap + Metal Clasp */}
       <motion.div
         aria-hidden="true"
         style={
           prefersReducedMotion
             ? undefined
-            : { rotateZ: lanyardRotate, transformOrigin: "top center" }
+            : {
+                y: dropY,
+                opacity: cardOpacity,
+                rotateZ: lanyardRotate,
+                transformOrigin: "top center",
+              }
         }
-        className="relative z-20 flex select-none flex-col items-center"
+        className="relative z-20 mt-2 flex select-none flex-col items-center lg:-mt-[300px]"
       >
-        <div className="flex h-12 w-10 flex-col items-center justify-end overflow-hidden rounded-t-sm border-x border-white/15 bg-gradient-to-b from-[#0f172a] via-[#1e293b] to-[#172554] shadow-lg">
-          <span className="mb-1.5 font-mono text-[7px] font-bold tracking-[0.22em] text-[#93c5fd]/80">
+        <motion.div
+          style={
+            prefersReducedMotion
+              ? undefined
+              : { scaleY: lanyardScaleY, transformOrigin: "top center" }
+          }
+          className="relative flex h-28 w-10 flex-col items-center justify-between overflow-hidden rounded-t-sm border-x border-white/15 bg-gradient-to-b from-transparent via-[#0f172a] to-[#172554] py-3 shadow-lg sm:h-36 lg:h-[360px] lg:py-4"
+        >
+          {/* Subtle woven stitching lines */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-1 w-px border-l border-dashed border-[#60a5fa]/20"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-1 w-px border-r border-dashed border-[#60a5fa]/20"
+          />
+          <span className="mt-10 font-mono text-[7px] font-bold tracking-[0.22em] text-[#93c5fd]/35">
             DEV·ID
           </span>
-        </div>
+          <span className="font-mono text-[7px] font-bold tracking-[0.22em] text-[#93c5fd]/55">
+            AG·2026
+          </span>
+          <span className="mb-0.5 font-mono text-[7px] font-bold tracking-[0.22em] text-[#93c5fd]/85">
+            DEV·ID
+          </span>
+        </motion.div>
         <div className="h-3.5 w-12 rounded-sm border border-zinc-400/50 bg-gradient-to-b from-zinc-200 via-zinc-400 to-zinc-600 shadow-md" />
         <div className="-mt-0.5 h-3 w-4 rounded-b-full border border-zinc-400/60 bg-gradient-to-b from-zinc-300 to-zinc-500 shadow" />
       </motion.div>
 
       {/* 3D Interactive Card Stage */}
-      <div
-        style={{ perspective: 1200 }}
+      <motion.div
+        style={
+          prefersReducedMotion
+            ? { perspective: 1200 }
+            : { perspective: 1200, y: dropY, opacity: cardOpacity }
+        }
         className="-mt-2 w-full will-change-transform"
       >
         <motion.div
-          animate={spinControls}
-          style={{ transformStyle: "preserve-3d" }}
+          style={
+            prefersReducedMotion
+              ? { transformStyle: "preserve-3d" }
+              : { rotateY: scrollFlipY, transformStyle: "preserve-3d" }
+          }
         >
+          <motion.div
+            animate={spinControls}
+            style={{ transformStyle: "preserve-3d" }}
+          >
           <motion.div
             ref={cardRef}
             onPointerMove={handlePointerMove}
@@ -169,7 +227,7 @@ export function DeveloperIdCard({
                   : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
               }
               style={{ transformStyle: "preserve-3d" }}
-              className="relative h-[455px] w-full sm:h-[470px]"
+              className="relative h-[425px] w-full sm:h-[470px]"
             >
               {/* FRONT FACE */}
               <div
@@ -347,7 +405,8 @@ export function DeveloperIdCard({
             </motion.div>
           </motion.div>
         </motion.div>
-      </div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }
