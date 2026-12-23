@@ -1,11 +1,11 @@
 # Abhishek Gaikwad — Developer Portfolio
-
+A modern, cinematic **Next.js 16** developer portfolio showcasing full-stack engineering experience, interactive 3D visuals, and multi-track resume support.
 
 
 ## About Me
 
 **Abhishek Gaikwad** — Full Stack Developer based in **Pune & Navi Mumbai, India**.  
-Currently working as a **Software Developer / Python Developer, building enterprise web applications, REST APIs, and operational reporting systems including **PortBird** (Port Operations Management System) and **PPE Management System**.
+Currently working as a **Software Developer / Python Developer at JSW Infrastructure** (2026 – Present), building enterprise web applications, REST APIs, and operational reporting systems including **PortBird** (Port Operations Management System) and **PPE Management System**.
 
 - **GitHub:** [github.com/AbhishekGaikwad45](https://github.com/AbhishekGaikwad45)
 - **LinkedIn:** [linkedin.com/in/abhishek-gaikwad-b6819731b](https://www.linkedin.com/in/abhishek-gaikwad-b6819731b/)
