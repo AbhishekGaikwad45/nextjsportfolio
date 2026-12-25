@@ -64,7 +64,7 @@ export function CertificationsSection({
           <p className="font-mono text-xs uppercase tracking-widest text-[#3b82f6]">
             Credentials
           </p>
-          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--fg)] sm:text-5xl">
             Certifications
           </h2>
         </motion.div>
@@ -131,7 +131,7 @@ export function CertificationsSection({
                   {/* FRONT FACE */}
                   <div
                     style={{ backfaceVisibility: "hidden" }}
-                    className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-[#111115] p-6 shadow-xl transition-colors sm:p-8"
+                    className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow)] transition-colors sm:p-8"
                   >
                     {/* Subtle cobalt top shimmer on front */}
                     {!prefersReducedMotion && (
@@ -154,24 +154,24 @@ export function CertificationsSection({
                         <Award className="h-6 w-6" />
                       </span>
                       {cert.year && (
-                        <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-xs text-zinc-300">
+                        <span className="rounded-full border border-[var(--line)] bg-[var(--chip-bg)] px-3 py-1 font-mono text-xs text-[var(--fg-soft)]">
                           {cert.year}
                         </span>
                       )}
                     </div>
 
                     <div>
-                      <p className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#60a5fa]">
+                      <p className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#3b82f6]">
                         <Building2 className="h-3.5 w-3.5" />
                         {cert.issuer}
                       </p>
-                      <h3 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
+                      <h3 className="mt-2 text-2xl font-bold text-[var(--fg)] sm:text-3xl">
                         {cert.name}
                       </h3>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-zinc-400">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-4">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--muted)]">
                         <RotateCw className="h-3.5 w-3.5 text-[#3b82f6]" />
                         Hover or tap to flip
                       </span>
@@ -184,7 +184,7 @@ export function CertificationsSection({
                               e.stopPropagation();
                               setPreviewCert({ ...cert, imageUrl: certImage });
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#3b82f6]/15 px-3 py-1.5 text-xs font-semibold text-[#60a5fa] transition-colors hover:bg-[#3b82f6] hover:text-white"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#3b82f6]/15 px-3 py-1.5 text-xs font-semibold text-[#3b82f6] transition-colors hover:bg-[#3b82f6] hover:text-white"
                           >
                             <Maximize2 className="h-3.5 w-3.5" />
                             Full Preview
@@ -200,7 +200,7 @@ export function CertificationsSection({
                       backfaceVisibility: "hidden",
                       transform: "rotateY(180deg)",
                     }}
-                    className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border border-[#3b82f6]/55 bg-[#111115] p-4 shadow-2xl shadow-[#3b82f6]/10"
+                    className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border border-[#3b82f6]/55 bg-[var(--surface)] p-4 shadow-2xl shadow-[#3b82f6]/10"
                   >
                     <div
                       onClick={(e) => {
@@ -209,7 +209,7 @@ export function CertificationsSection({
                           setPreviewCert({ ...cert, imageUrl: certImage });
                         }
                       }}
-                      className="group/img relative flex-1 overflow-hidden rounded-2xl border border-white/10 bg-zinc-950"
+                      className="group/img relative flex-1 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--bg)]"
                     >
                       {certImage ? (
                         <Image
@@ -229,10 +229,10 @@ export function CertificationsSection({
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-white">
+                        <p className="truncate text-sm font-bold text-[var(--fg)]">
                           {cert.name}
                         </p>
-                        <p className="truncate font-mono text-[11px] text-zinc-400">
+                        <p className="truncate font-mono text-[11px] text-[var(--muted)]">
                           {cert.issuer} {cert.year ? `· ${cert.year}` : ""}
                         </p>
                       </div>
@@ -257,7 +257,7 @@ export function CertificationsSection({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-zinc-200 transition-colors hover:border-[#3b82f6]/50 hover:text-white"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--chip-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--fg-soft)] transition-colors hover:border-[#3b82f6]/50 hover:text-[var(--fg)]"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                             Verify

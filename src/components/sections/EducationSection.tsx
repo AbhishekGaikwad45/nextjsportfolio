@@ -69,7 +69,7 @@ function EducationCard({
         aria-hidden="true"
         className="mb-5 hidden items-center gap-3 md:flex"
       >
-        <span className="relative flex h-7 w-7 items-center justify-center rounded-full border border-[#3b82f6]/50 bg-[#09090b] font-mono text-[11px] font-bold text-[#60a5fa]">
+        <span className="relative flex h-7 w-7 items-center justify-center rounded-full border border-[#3b82f6]/50 bg-[var(--surface)] font-mono text-[11px] font-bold text-[#3b82f6]">
           {!prefersReducedMotion && isCurrent && (
             <motion.span
               animate={{ scale: [1, 1.85], opacity: [0.75, 0] }}
@@ -79,7 +79,7 @@ function EducationCard({
           )}
           {String(index + 1).padStart(2, "0")}
         </span>
-        <span className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">
+        <span className="font-mono text-[11px] uppercase tracking-widest text-[var(--muted)]">
           {isCurrent ? "Current Degree" : "Completed Milestone"}
         </span>
       </div>
@@ -106,10 +106,10 @@ function EducationCard({
             ? undefined
             : { rotateX, rotateY, transformStyle: "preserve-3d" }
         }
-        className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border bg-[#111115] p-6 shadow-2xl shadow-black/60 transition-colors sm:p-8 ${
+        className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border bg-[var(--surface)] p-6 shadow-[var(--shadow)] transition-colors sm:p-8 ${
           isSelected
             ? "border-[#3b82f6]/60 ring-1 ring-[#3b82f6]/25"
-            : "border-white/10 hover:border-[#3b82f6]/45"
+            : "border-[var(--line)] hover:border-[#3b82f6]/45"
         }`}
       >
         {/* Pointer Spotlight */}
@@ -140,7 +140,7 @@ function EducationCard({
         {/* Large Background Step Number */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-3 right-5 font-mono text-7xl font-extrabold text-white/[0.03] transition-colors group-hover:text-[#3b82f6]/[0.08]"
+          className="pointer-events-none absolute -bottom-3 right-5 font-mono text-7xl font-extrabold text-[var(--fg)]/[0.04] transition-colors group-hover:text-[#3b82f6]/[0.08]"
         >
           {String(index + 1).padStart(2, "0")}
         </span>
@@ -159,13 +159,13 @@ function EducationCard({
 
             <div className="flex items-center gap-2">
               {isCurrent && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3b82f6]/40 bg-[#3b82f6]/15 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#93c5fd]">
-                  <Sparkles className="h-3 w-3 text-[#60a5fa]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3b82f6]/40 bg-[#3b82f6]/15 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#3b82f6]">
+                  <Sparkles className="h-3 w-3 text-[#3b82f6]" />
                   Pursuing
                 </span>
               )}
               {edu.year && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-xs text-zinc-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--chip-bg)] px-3 py-1 font-mono text-xs text-[var(--fg-soft)]">
                   <Calendar className="h-3.5 w-3.5 text-[#3b82f6]" />
                   {edu.year}
                 </span>
@@ -173,17 +173,17 @@ function EducationCard({
             </div>
           </div>
 
-          <h3 className="mt-5 text-xl font-bold text-white sm:text-2xl">
+          <h3 className="mt-5 text-xl font-bold text-[var(--fg)] sm:text-2xl">
             {edu.degree.trim()}
           </h3>
 
-          <p className="mt-2 inline-flex items-start gap-2 text-sm font-medium text-zinc-300 sm:text-base">
+          <p className="mt-2 inline-flex items-start gap-2 text-sm font-medium text-[var(--fg-soft)] sm:text-base">
             <Landmark className="mt-0.5 h-4 w-4 shrink-0 text-[#3b82f6]" />
             <span>{edu.institution.trim()}</span>
           </p>
 
           {edu.details?.trim() && (
-            <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+            <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
               {edu.details}
             </p>
           )}
@@ -212,11 +212,11 @@ export function EducationSection({ education }: EducationSectionProps) {
             <p className="font-mono text-xs uppercase tracking-widest text-[#3b82f6]">
               Academic Background
             </p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--fg)] sm:text-5xl">
               Education
             </h2>
           </div>
-          <p className="font-mono text-xs text-zinc-500">
+          <p className="font-mono text-xs text-[var(--muted)]">
             Academic progression · {education.length} milestones
           </p>
         </div>
@@ -225,7 +225,7 @@ export function EducationSection({ education }: EducationSectionProps) {
         {education.length > 1 && (
           <div
             aria-hidden="true"
-            className="relative mb-3 hidden h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07] md:block"
+            className="relative mb-3 hidden h-[2px] w-full overflow-hidden rounded-full bg-[var(--line)] md:block"
           >
             <motion.div
               initial={prefersReducedMotion ? false : { scaleX: 0 }}

@@ -151,7 +151,7 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
                   ? undefined
                   : { rotateX, rotateY, transformStyle: "preserve-3d" }
               }
-              className="group relative overflow-hidden rounded-3xl border border-white/10 bg-[#111115] p-3 shadow-2xl shadow-black/60 transition-colors hover:border-[#3b82f6]/45"
+              className="group relative overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-3 shadow-[var(--shadow)] transition-colors hover:border-[#3b82f6]/45"
             >
               {/* Specular spotlight */}
               {!prefersReducedMotion && (
@@ -215,16 +215,16 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
               <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <motion.div
                   whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-                  className="flex items-start gap-2.5 rounded-2xl border border-white/[0.06] bg-[#18181f]/70 p-3.5 transition-colors hover:border-[#3b82f6]/40"
+                  className="flex items-start gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface-2)]/70 p-3.5 transition-colors hover:border-[#3b82f6]/40"
                 >
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#3b82f6]/15 text-[#3b82f6]">
                     <Server className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
                       Python Stack
                     </p>
-                    <p className="text-xs font-medium text-zinc-200">
+                    <p className="text-xs font-medium text-[var(--fg)]">
                       Flask, Django, PostgreSQL
                     </p>
                   </div>
@@ -232,16 +232,16 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
 
                 <motion.div
                   whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-                  className="flex items-start gap-2.5 rounded-2xl border border-white/[0.06] bg-[#18181f]/70 p-3.5 transition-colors hover:border-[#3b82f6]/40"
+                  className="flex items-start gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface-2)]/70 p-3.5 transition-colors hover:border-[#3b82f6]/40"
                 >
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#3b82f6]/15 text-[#3b82f6]">
                     <Code2 className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
                       JavaScript Stack
                     </p>
-                    <p className="text-xs font-medium text-zinc-200">
+                    <p className="text-xs font-medium text-[var(--fg)]">
                       React, Node.js, Express, MongoDB
                     </p>
                   </div>
@@ -255,7 +255,7 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
             <p className="about-reveal-item font-mono text-xs uppercase tracking-widest text-[#3b82f6]">
               About Me
             </p>
-            <h2 className="about-reveal-item mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+            <h2 className="about-reveal-item mt-2 text-3xl font-extrabold tracking-tight text-[var(--fg)] sm:text-5xl">
               Full-stack craft across{" "}
               <span className="relative inline-block text-[#3b82f6]">
                 Python
@@ -284,15 +284,15 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
 
             <div
               ref={textBlockRef}
-              className="mt-7 space-y-4 text-base leading-relaxed text-zinc-200 sm:text-lg"
+              className="mt-7 space-y-4 text-base leading-relaxed text-[var(--fg-soft)] sm:text-lg"
             >
               {bioParagraphs.map((paragraph, pIdx) => (
                 <p
                   key={pIdx}
                   className={
                     pIdx === bioParagraphs.length - 1
-                      ? "text-zinc-300"
-                      : "text-zinc-200"
+                      ? "text-[var(--muted)]"
+                      : "text-[var(--fg-soft)]"
                   }
                 >
                   {paragraph.split(/(\s+)/).map((token, tIdx) =>
@@ -311,10 +311,10 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
               ))}
             </div>
 
-            <div className="about-reveal-item mt-8 flex flex-wrap items-center gap-4 border-t border-white/[0.08] pt-6 text-sm text-zinc-300">
+            <div className="about-reveal-item mt-8 flex flex-wrap items-center gap-4 border-t border-[var(--line)] pt-6 text-sm text-[var(--fg-soft)]">
               <motion.div
                 whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-                className="inline-flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#111115] px-4 py-2.5 transition-colors hover:border-[#3b82f6]/40"
+                className="inline-flex items-center gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 shadow-sm transition-colors hover:border-[#3b82f6]/40"
               >
                 <span className="relative flex h-4 w-4 items-center justify-center">
                   {!prefersReducedMotion && (
@@ -328,7 +328,7 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
               <motion.a
                 whileHover={prefersReducedMotion ? undefined : { y: -2 }}
                 href={`mailto:${email}`}
-                className="inline-flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#111115] px-4 py-2.5 transition-colors hover:border-[#3b82f6]/50 hover:text-white"
+                className="inline-flex items-center gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 shadow-sm transition-colors hover:border-[#3b82f6]/50 hover:text-[var(--fg)]"
               >
                 <Mail className="h-4 w-4 text-[#3b82f6]" />
                 <span>{email}</span>

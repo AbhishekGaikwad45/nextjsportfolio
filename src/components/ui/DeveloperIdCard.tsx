@@ -232,33 +232,33 @@ export function DeveloperIdCard({
               {/* FRONT FACE */}
               <div
                 style={{ backfaceVisibility: "hidden" }}
-                className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#3b82f6]/45 bg-gradient-to-b from-[#161822] via-[#111115] to-[#0a0a0e] p-4 shadow-[0_28px_70px_-18px_rgba(0,0,0,0.92)]"
+                className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#3b82f6]/45 bg-[var(--surface)] p-4 shadow-[var(--shadow)]"
               >
-                <div className="mx-auto mb-2 flex h-3 w-16 items-center justify-center rounded-full border border-white/15 bg-[#070709] shadow-inner">
-                  <span className="h-1 w-10 rounded-full bg-white/10" />
+                <div className="mx-auto mb-2 flex h-3 w-16 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-2)] shadow-inner">
+                  <span className="h-1 w-10 rounded-full bg-[var(--line)]" />
                 </div>
 
-                <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <div className="flex items-center justify-between border-b border-[var(--line)] pb-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#3b82f6]/20 font-mono text-[10px] font-bold text-[#60a5fa] ring-1 ring-[#3b82f6]/40">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#3b82f6]/15 font-mono text-[10px] font-bold text-[#3b82f6] ring-1 ring-[#3b82f6]/40">
                       AG
                     </span>
                     <div>
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-200">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--fg)]">
                         Developer I-Card
                       </p>
-                      <p className="font-mono text-[9px] uppercase tracking-wider text-zinc-500">
+                      <p className="font-mono text-[9px] uppercase tracking-wider text-[var(--muted)]">
                         JSW Infrastructure
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-emerald-400">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-emerald-500">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     Active
                   </span>
                 </div>
 
-                <div className="relative my-3 flex-1 overflow-hidden rounded-2xl border border-white/12 bg-[#09090b]">
+                <div className="relative my-3 flex-1 overflow-hidden rounded-2xl border border-[var(--line)] bg-[#09090b]">
                   <Image
                     src={profile.photoUrl}
                     alt={fullName}
@@ -269,19 +269,19 @@ export function DeveloperIdCard({
                   />
                   <div
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0a0a0e] via-[#0a0a0e]/60 to-transparent"
+                    className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 via-black/30 to-transparent"
                   />
-                  <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/70 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-zinc-200">
+                  <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/70 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-zinc-100">
                     <ShieldCheck className="h-2.5 w-2.5 text-[#60a5fa]" />
                     Verified
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-extrabold tracking-tight text-white">
+                  <h3 className="text-xl font-extrabold tracking-tight text-[var(--fg)]">
                     {fullName}
                   </h3>
-                  <p className="mt-0.5 flex items-center gap-1.5 font-mono text-xs font-semibold text-[#60a5fa]">
+                  <p className="mt-0.5 flex items-center gap-1.5 font-mono text-xs font-semibold text-[#3b82f6]">
                     <Briefcase className="h-3.5 w-3.5" />
                     <span>{profile.title || "Full Stack Developer"}</span>
                   </p>
@@ -290,19 +290,19 @@ export function DeveloperIdCard({
                     {locations.map((loc) => (
                       <span
                         key={loc}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#3b82f6]/35 bg-[#3b82f6]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#93c5fd]"
+                        className="inline-flex items-center gap-1 rounded-full border border-[#3b82f6]/35 bg-[#3b82f6]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#3b82f6]"
                       >
                         <MapPin className="h-2.5 w-2.5 text-[#3b82f6]" />
                         {loc}
                       </span>
                     ))}
-                    <span className="ml-auto font-mono text-[10px] text-zinc-400">
+                    <span className="ml-auto font-mono text-[10px] text-[var(--muted)]">
                       2026–Present
                     </span>
                   </div>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5">
+                <div className="mt-3 flex items-center justify-between border-t border-[var(--line)] pt-2.5">
                   <div
                     aria-hidden="true"
                     className="flex h-4 items-center gap-[2px] opacity-60"
@@ -311,12 +311,12 @@ export function DeveloperIdCard({
                       <span
                         key={i}
                         style={{ width: w }}
-                        className="h-full rounded-[0.5px] bg-zinc-400"
+                        className="h-full rounded-[0.5px] bg-[var(--muted)]"
                       />
                     ))}
                   </div>
-                  <span className="inline-flex items-center gap-1 font-mono text-[10px] text-zinc-400">
-                    <RotateCw className="h-3 w-3 text-[#60a5fa]" />
+                  <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--muted)]">
+                    <RotateCw className="h-3 w-3 text-[#3b82f6]" />
                     Tap to flip
                   </span>
                 </div>
@@ -328,47 +328,47 @@ export function DeveloperIdCard({
                   backfaceVisibility: "hidden",
                   transform: "rotateY(180deg)",
                 }}
-                className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#3b82f6]/55 bg-gradient-to-b from-[#161822] via-[#111115] to-[#0a0a0e] p-5 shadow-[0_28px_70px_-18px_rgba(0,0,0,0.92)]"
+                className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#3b82f6]/55 bg-[var(--surface)] p-5 shadow-[var(--shadow)]"
               >
-                <div className="mx-auto mb-2 flex h-3 w-16 items-center justify-center rounded-full border border-white/15 bg-[#070709] shadow-inner">
-                  <span className="h-1 w-10 rounded-full bg-white/10" />
+                <div className="mx-auto mb-2 flex h-3 w-16 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-2)] shadow-inner">
+                  <span className="h-1 w-10 rounded-full bg-[var(--line)]" />
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-widest text-[#60a5fa]">
+                      <p className="font-mono text-[10px] uppercase tracking-widest text-[#3b82f6]">
                         Credentials &amp; Stack
                       </p>
-                      <h4 className="mt-0.5 text-lg font-bold text-white">
+                      <h4 className="mt-0.5 text-lg font-bold text-[var(--fg)]">
                         {fullName}
                       </h4>
                     </div>
-                    <Code2 className="h-5 w-5 text-[#60a5fa]" />
+                    <Code2 className="h-5 w-5 text-[#3b82f6]" />
                   </div>
 
                   <div className="mt-4 space-y-3 text-xs">
-                    <div className="rounded-xl border border-white/10 bg-black/40 p-3">
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                    <div className="rounded-xl border border-[var(--line)] bg-[var(--chip-bg)] p-3">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
                         Role &amp; Organization
                       </p>
-                      <p className="mt-1 font-semibold text-zinc-100">
+                      <p className="mt-1 font-semibold text-[var(--fg)]">
                         Software Developer · JSW Infrastructure
                       </p>
-                      <p className="mt-0.5 text-zinc-400">
+                      <p className="mt-0.5 text-[var(--fg-soft)]">
                         PortBird, PPE Management System &amp; Enterprise APIs
                       </p>
                     </div>
 
                     <div>
-                      <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                      <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
                         Core Technologies
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {CARD_STACK.map((tech) => (
                           <span
                             key={tech}
-                            className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-[10px] text-zinc-200"
+                            className="rounded-md border border-[var(--line)] bg-[var(--chip-bg)] px-2 py-1 font-mono text-[10px] text-[var(--fg-soft)]"
                           >
                             {tech}
                           </span>
@@ -376,27 +376,27 @@ export function DeveloperIdCard({
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-white/10 bg-black/40 p-3">
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                    <div className="rounded-xl border border-[var(--line)] bg-[var(--chip-bg)] p-3">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
                         Contact
                       </p>
-                      <p className="mt-1 flex items-center gap-1.5 text-zinc-200">
-                        <Mail className="h-3.5 w-3.5 text-[#60a5fa]" />
+                      <p className="mt-1 flex items-center gap-1.5 text-[var(--fg)]">
+                        <Mail className="h-3.5 w-3.5 text-[#3b82f6]" />
                         {publicEmail}
                       </p>
-                      <p className="mt-1 flex items-center gap-1.5 text-zinc-400">
-                        <MapPin className="h-3.5 w-3.5 text-[#60a5fa]" />
+                      <p className="mt-1 flex items-center gap-1.5 text-[var(--fg-soft)]">
+                        <MapPin className="h-3.5 w-3.5 text-[#3b82f6]" />
                         Pune &amp; Navi Mumbai, India
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-white/10 pt-3">
-                  <span className="font-mono text-[10px] text-zinc-500">
+                <div className="flex items-center justify-between border-t border-[var(--line)] pt-3">
+                  <span className="font-mono text-[10px] text-[var(--muted)]">
                     PASS · 2026
                   </span>
-                  <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#60a5fa]">
+                  <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#3b82f6]">
                     <RotateCw className="h-3 w-3" />
                     Tap for front
                   </span>

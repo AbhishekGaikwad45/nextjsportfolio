@@ -477,7 +477,7 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
       </motion.div>
 
       {/* BELOW: Active Project Info & Controls Panel */}
-      <div className="mx-auto mt-5 max-w-4xl rounded-3xl border border-white/10 bg-[#111115] p-4 shadow-2xl shadow-black/50 sm:mt-6 sm:p-6 lg:p-8">
+      <div className="mx-auto mt-5 max-w-4xl rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] sm:mt-6 sm:p-6 lg:p-8">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeProject.id}
@@ -489,28 +489,28 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#60a5fa]">
+              <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#3b82f6]">
                 <span>3D Ring Showcase</span>
-                <span className="text-zinc-600">/</span>
-                <span className="text-zinc-400">
+                <span className="text-[var(--faint)]">/</span>
+                <span className="text-[var(--muted)]">
                   {String(activeIndex + 1).padStart(2, "0")} of{" "}
                   {String(total).padStart(2, "0")}
                 </span>
               </div>
 
               {activeProject.role && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3b82f6]/35 bg-[#3b82f6]/10 px-3 py-1 font-mono text-xs text-[#60a5fa]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3b82f6]/35 bg-[#3b82f6]/10 px-3 py-1 font-mono text-xs text-[#3b82f6]">
                   <UserCheck className="h-3.5 w-3.5" />
                   {activeProject.role}
                 </span>
               )}
             </div>
 
-            <h3 className="mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <h3 className="mt-2.5 text-2xl font-bold tracking-tight text-[var(--fg)] sm:text-3xl">
               {activeProject.title}
             </h3>
 
-            <p className="mt-2.5 text-sm leading-relaxed text-zinc-300 sm:text-base">
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--fg-soft)] sm:text-base">
               {activeProject.description}
             </p>
 
@@ -520,7 +520,7 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
                 {activeProject.techStack?.map((tech) => (
                   <span
                     key={tech}
-                    className="rounded-lg border border-white/[0.08] bg-[#09090b] px-2.5 py-1 font-mono text-xs text-zinc-300"
+                    className="rounded-lg border border-[var(--line)] bg-[var(--chip-bg)] px-2.5 py-1 font-mono text-xs text-[var(--fg-soft)]"
                   >
                     {tech}
                   </span>
@@ -533,7 +533,7 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
                     href={activeProject.liveLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#3b82f6]/15 px-4 text-xs font-semibold text-[#60a5fa] transition-colors hover:bg-[#3b82f6] hover:text-white"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#3b82f6]/15 px-4 text-xs font-semibold text-[#3b82f6] transition-colors hover:bg-[#3b82f6] hover:text-white"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     <span>Open Live Site</span>
@@ -544,7 +544,7 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
                     href={activeProject.githubLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/12 bg-[#09090b] px-4 text-xs font-semibold text-zinc-200 transition-colors hover:border-[#3b82f6]/50 hover:text-white"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--chip-bg)] px-4 text-xs font-semibold text-[var(--fg-soft)] transition-colors hover:border-[#3b82f6]/50 hover:text-[var(--fg)]"
                   >
                     <GitHubIcon className="h-3.5 w-3.5" />
                     <span>View GitHub</span>
@@ -556,14 +556,14 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
         </AnimatePresence>
 
         {/* Bottom Controls Bar */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-5">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-5">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => rotateCarousel("prev")}
               disabled={total <= 1}
               aria-label="Previous project"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/12 bg-[#09090b] text-zinc-200 transition-colors hover:border-[#3b82f6]/60 hover:text-white disabled:opacity-40"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--chip-bg)] text-[var(--fg-soft)] transition-colors hover:border-[#3b82f6]/60 hover:text-[var(--fg)] disabled:opacity-40"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -573,7 +573,7 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
               onClick={() => rotateCarousel("next")}
               disabled={total <= 1}
               aria-label="Next project"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/12 bg-[#09090b] text-zinc-200 transition-colors hover:border-[#3b82f6]/60 hover:text-white disabled:opacity-40"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--chip-bg)] text-[var(--fg-soft)] transition-colors hover:border-[#3b82f6]/60 hover:text-[var(--fg)] disabled:opacity-40"
             >
               <ArrowRight className="h-4 w-4" />
             </button>
@@ -584,7 +584,7 @@ export function ProjectCarousel({ projects }: ProjectCarouselProps) {
               aria-label={
                 isAutoPlaying ? "Pause 3D ring rotation" : "Play 3D ring rotation"
               }
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/12 bg-[#09090b] px-3.5 text-xs font-medium text-zinc-300 transition-colors hover:border-[#3b82f6]/50 hover:text-white"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--chip-bg)] px-3.5 text-xs font-medium text-[var(--fg-soft)] transition-colors hover:border-[#3b82f6]/50 hover:text-[var(--fg)]"
             >
               {isAutoPlaying ? (
                 <>
