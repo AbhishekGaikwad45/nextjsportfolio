@@ -49,7 +49,7 @@ const RESUME_TRACKS: ResumeTrack[] = [
     title: "Full Stack Java",
     badge: "Java · Spring Boot",
     headline: "Full Stack Java Developer",
-    pdfUrl: "/static/java_resume.pdf",
+    pdfUrl: "/static/java_Full_stack_developer.pdf",
     summary:
       "Full Stack Developer experienced in building structured Java backend services with Spring Boot and Spring Data JPA alongside responsive React frontends and relational SQL databases.",
     skills: [
@@ -93,7 +93,7 @@ const RESUME_TRACKS: ResumeTrack[] = [
     title: "Full Stack Python",
     badge: "Python · Flask · Django",
     headline: "Full Stack Python Developer",
-    pdfUrl: "/static/Python_Resume.pdf",
+    pdfUrl: "/static/Python_Full_Stack_Developer.pdf",
     summary:
       "Software Developer at JSW Infrastructure building scalable enterprise operations, reporting, and safety management platforms using Python, Flask, Django, PostgreSQL, and modern web frontends.",
     skills: [
