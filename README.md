@@ -9,7 +9,7 @@ Currently working as a **Software Developer / Python Developer at JSW Infrastruc
 
 - **GitHub:** [github.com/AbhishekGaikwad45](https://github.com/AbhishekGaikwad45)
 - **LinkedIn:** [linkedin.com/in/abhishek-gaikwad-b6819731b](https://www.linkedin.com/in/abhishek-gaikwad-b6819731b/)
-- **Email:** gaikwadabhi246@gmail.com
+- **Email:** abhishekgaikwad2766@gmail.com
 
 ## Key Features
 

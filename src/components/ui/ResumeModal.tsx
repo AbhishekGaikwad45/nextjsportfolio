@@ -247,7 +247,7 @@ export function ResumeModal({ isOpen, onClose, resumeUrl }: ResumeModalProps) {
 <body>
   <h1>Abhishek Gaikwad</h1>
   <div class="sub">${activeTrack.headline}</div>
-  <div class="meta">Pune &amp; Navi Mumbai, India · gaikwadabhi246@gmail.com · github.com/AbhishekGaikwad45</div>
+  <div class="meta">Pune &amp; Navi Mumbai, India · abhishekgaikwad2766@gmail.com · github.com/AbhishekGaikwad45</div>
   <h2>Summary</h2>
   <p>${activeTrack.summary}</p>
   <h2>Experience</h2>
@@ -413,7 +413,7 @@ export function ResumeModal({ isOpen, onClose, resumeUrl }: ResumeModalProps) {
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <Mail className="h-3.5 w-3.5 text-[#3b82f6]" />
-                          gaikwadabhi246@gmail.com
+                          abhishekgaikwad2766@gmail.com
                         </span>
                       </div>
                     </div>

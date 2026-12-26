@@ -98,11 +98,9 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
   };
 
   const bioParagraphs = [
-    ...(about.bio || "")
-      .split(/\n\s*\n/)
-      .map((p) => p.trim())
-      .filter(Boolean),
-    "Alongside the JavaScript ecosystem (React, Node.js, Express.js, and MongoDB), I build production Python web applications with Flask, Django, REST APIs, and PostgreSQL at JSW Infrastructure.",
+    "Hi, I'm Abhishek Gaikwad, a Full-Stack Developer at JSW Infrastructure. I build web applications, develop REST APIs, and automate business processes.",
+    "I work with Python, Flask, Django, Java, Spring Boot, and PostgreSQL for backend development, alongside React, Next.js, Node.js, Express.js, and MongoDB for full-stack applications.",
+    "I focus on writing clean, maintainable code and building reliable, user-friendly solutions. I'm always learning new technologies and improving my development skills.",
   ];
 
   const rawCity = about.personalDetails?.city?.trim() || "Pune & Navi Mumbai";
@@ -111,7 +109,7 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
   const email =
     profile.socialLinks?.email ||
     about.personalDetails?.email ||
-    "gaikwadabhi246@gmail.com";
+    "abhishekgaikwad2766@gmail.com";
 
   return (
     <section
@@ -207,7 +205,7 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
                       className={`h-1.5 w-1.5 rounded-full bg-[#60a5fa] ${prefersReducedMotion ? "" : "animate-pulse"
                         }`}
                     />
-                    Python + JavaScript
+                    Python · Java · JavaScript
                   </motion.span>
                 </div>
               </div>
@@ -246,6 +244,23 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
                     </p>
                   </div>
                 </motion.div>
+
+                <motion.div
+                  whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                  className="flex items-start gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface-2)]/70 p-3.5 transition-colors hover:border-[#3b82f6]/40 sm:col-span-2"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#3b82f6]/15 text-[#3b82f6]">
+                    <Server className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
+                      Java Stack
+                    </p>
+                    <p className="text-xs font-medium text-[var(--fg)]">
+                      Core Java, Spring Boot, Spring Data JPA, MySQL
+                    </p>
+                  </div>
+                </motion.div>
               </div>
             </motion.div>
           </div>
@@ -256,7 +271,8 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
               About Me
             </p>
             <h2 className="about-reveal-item mt-2 text-3xl font-extrabold tracking-tight text-[var(--fg)] sm:text-5xl">
-              Full-stack craft across{" "}
+              Full-Stack Developer{" "}
+              <span className="text-[var(--faint)]">|</span>{" "}
               <span className="relative inline-block text-[#3b82f6]">
                 Python
                 <motion.span
@@ -265,6 +281,18 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
                   whileInView={{ scaleX: 1 }}
                   viewport={{ once: true, amount: 0.6 }}
                   transition={{ duration: 0.6, delay: 0.2 }}
+                  className="absolute -bottom-1 left-0 h-[3px] w-full origin-left rounded-full bg-[#3b82f6]/60"
+                />
+              </span>
+              ,{" "}
+              <span className="relative inline-block text-[#3b82f6]">
+                Java
+                <motion.span
+                  aria-hidden="true"
+                  initial={prefersReducedMotion ? false : { scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 0.6 }}
+                  transition={{ duration: 0.6, delay: 0.28 }}
                   className="absolute -bottom-1 left-0 h-[3px] w-full origin-left rounded-full bg-[#3b82f6]/60"
                 />
               </span>{" "}
@@ -327,7 +355,9 @@ export function AboutSection({ about, profile }: AboutSectionProps) {
 
               <motion.a
                 whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-                href={`mailto:${email}`}
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 shadow-sm transition-colors hover:border-[#3b82f6]/50 hover:text-[var(--fg)]"
               >
                 <Mail className="h-4 w-4 text-[#3b82f6]" />

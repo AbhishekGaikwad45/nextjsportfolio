@@ -109,7 +109,7 @@ export function DeveloperIdCard({
   };
 
   const fullName = profile.name || "Abhishek Gaikwad";
-  const publicEmail = profile.socialLinks?.email || "gaikwadabhi246@gmail.com";
+  const publicEmail = profile.socialLinks?.email || "abhishekgaikwad2766@gmail.com";
 
   return (
     <div

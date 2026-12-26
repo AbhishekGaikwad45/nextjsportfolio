@@ -136,8 +136,16 @@ export function normalizePortfolioData(data: PortfolioData): PortfolioData {
       ),
       resumeUrl: normalizeAssetPath(
         data.profile?.resumeUrl,
-        "/static/Abhishek Gaikwad Resume.pdf"
+        "/static/Python_Full_Stack_Developer.pdf"
       ),
+      socialLinks: {
+        ...data.profile?.socialLinks,
+        email:
+          !data.profile?.socialLinks?.email ||
+          data.profile.socialLinks.email === "gaikwadabhi246@gmail.com"
+            ? "abhishekgaikwad2766@gmail.com"
+            : data.profile.socialLinks.email,
+      },
     },
     projects,
   };
@@ -292,11 +300,11 @@ export const FALLBACK_PORTFOLIO_DATA: PortfolioData = normalizePortfolioData({
       github: "https://github.com/AbhishekGaikwad45",
       facebook: "https://www.facebook.com/abhishek.gaikwad.77736",
       instagram: "https://www.instagram.com/abhishek_gaikwad_45/",
-      email: "gaikwadabhi246@gmail.com",
+      email: "abhishekgaikwad2766@gmail.com",
     },
   },
   about: {
-    bio: "Hi, I'm Abhishek Gaikwad, a passionate and detail-oriented full-stack developer with a strong foundation in front-end and back-end technologies. I specialize in building responsive, user-friendly web applications using technologies like React, Node.js, Express.js and MongoDB.\n\nI'm constantly learning new tools and best practices to stay ahead in the fast-evolving tech landscape. Whether it's creating dynamic UIs or building RESTful APIs, I love turning ideas into reality through clean and efficient code.",
+    bio: "Hi, I'm Abhishek Gaikwad, a Full-Stack Developer at JSW Infrastructure. I build web applications, develop REST APIs, and automate business processes.\n\nI work with Python, Flask, Django, Java, Spring Boot, and PostgreSQL for backend development, alongside React, Next.js, Node.js, Express.js, and MongoDB for full-stack applications.\n\nI focus on writing clean, maintainable code and building reliable, user-friendly solutions. I'm always learning new technologies and improving my development skills.",
     imageUrl: "/static/images/Devoloper.jpg",
     personalDetails: {
       email: "abhishekgaikwad2766@gmail.com",

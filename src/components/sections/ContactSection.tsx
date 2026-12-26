@@ -112,7 +112,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
   const [serverMessage, setServerMessage] = useState("");
 
   const publicEmail =
-    profile.socialLinks?.email || "gaikwadabhi246@gmail.com";
+    profile.socialLinks?.email || "abhishekgaikwad2766@gmail.com";
 
   const validate = (): boolean => {
     const nextErrors: FieldErrors = {};
@@ -275,7 +275,9 @@ export function ContactSection({ profile }: ContactSectionProps) {
 
             <div className="mt-8 space-y-3">
               <a
-                href={`mailto:${publicEmail}`}
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(publicEmail)}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 text-sm text-[var(--fg-soft)] shadow-sm transition-colors hover:border-[#3b82f6]/50 hover:text-[var(--fg)]"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#3b82f6]/15 text-[#3b82f6]">

@@ -12,15 +12,11 @@ import {
   useTransform,
 } from "motion/react";
 import {
-  ArrowDown,
   ArrowDownRight,
   Briefcase,
   FileText,
   Mail,
   MapPin,
-  Pause,
-  Play,
-  RotateCcw,
   User,
 } from "lucide-react";
 import { useSmoothScroll } from "@/components/layout/SmoothScrollProvider";
@@ -37,7 +33,6 @@ import type { Profile } from "@/types/portfolio";
 const HERO_TECH_STACK = [
   "Python",
   "Flask",
-  "Django",
   "Java",
   "Spring Boot",
   "React",
@@ -71,7 +66,6 @@ export function HeroSection({ profile }: HeroSectionProps) {
   // Video-ready background state
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoAvailable, setVideoAvailable] = useState(true);
-  const [isVideoPlaying, setIsVideoPlaying] = useState(true);
 
   // Scroll parallax (pure GPU transform)
   const sectionRef = useRef<HTMLElement>(null);
@@ -177,33 +171,10 @@ export function HeroSection({ profile }: HeroSectionProps) {
     pointerY.set(0.5);
   };
 
-  const toggleHeroVideo = () => {
-    const vid = videoRef.current;
-    if (!vid || !videoAvailable) return;
-    if (vid.paused) {
-      void vid.play().catch(() => {});
-      setIsVideoPlaying(true);
-    } else {
-      vid.pause();
-      setIsVideoPlaying(false);
-    }
-  };
-
-  const replaySequence = () => {
-    setSceneIdx(0);
-    setIntroTrigger((prev) => prev + 1);
-    const vid = videoRef.current;
-    if (vid && videoAvailable) {
-      vid.currentTime = 0;
-      void vid.play().catch(() => {});
-      setIsVideoPlaying(true);
-    }
-  };
-
-  const fullName = (profile.name || "Abhishek Gaikwad").toUpperCase();
-  const nameParts = fullName.trim().split(/\s+/);
-  const firstName = nameParts[0] || "ABHISHEK";
-  const lastName = nameParts.slice(1).join(" ") || "GAIKWAD";
+  const rawName = (profile.name || "Abhishek Gaikwad").trim();
+  const nameParts = rawName.split(/\s+/);
+  const firstName = nameParts[0] || "Abhishek";
+  const lastName = nameParts.slice(1).join(" ") || "Gaikwad";
   const isLight = theme === "light";
 
   return (
@@ -258,7 +229,6 @@ export function HeroSection({ profile }: HeroSectionProps) {
               preload="metadata"
               onLoadedData={() => setVideoAvailable(true)}
               onError={() => setVideoAvailable(false)}
-              onEnded={() => setIsVideoPlaying(false)}
               className={`absolute inset-0 h-full w-full object-cover ${
                 isLight ? "opacity-15" : "opacity-55"
               }`}
@@ -304,7 +274,7 @@ export function HeroSection({ profile }: HeroSectionProps) {
 
       {/* 2. Main Cinematic Content Stage */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-20 pt-24 sm:px-6 sm:pb-24 sm:pt-28 lg:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column */}
           <motion.div
             style={
@@ -314,38 +284,38 @@ export function HeroSection({ profile }: HeroSectionProps) {
             }
             className="will-change-transform lg:col-span-7"
           >
-            {/* Workspace Scene Status & Role Pill */}
+            {/* Status & Scene Chapter Bar */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               className="mb-5 flex flex-wrap items-center gap-2.5"
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)]/90 px-3.5 py-1.5 text-xs font-medium text-[var(--fg-soft)] shadow-sm">
-                <span className="h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)]/90 px-3.5 py-1.5 text-xs font-medium text-[var(--fg-soft)] shadow-sm backdrop-blur-md">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
                 <Briefcase className="h-3.5 w-3.5 text-[#3b82f6]" />
                 <span>Software Developer · JSW Infrastructure</span>
               </span>
 
-              <span className="hidden items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)]/80 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)] sm:inline-flex">
+              {/* <span className="hidden items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)]/80 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)] sm:inline-flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#3b82f6]" />
                 {SCENE_CHAPTERS[sceneIdx]}
-              </span>
+              </span> */}
             </motion.div>
 
-            {/* Full Stack Developer Label */}
+            {/* Role Eyebrow */}
             <motion.p
               initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.08 }}
-              className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.28em] text-[#3b82f6] sm:text-sm"
+              className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.26em] text-[#3b82f6] sm:text-xs"
             >
-              {profile.title || "Full Stack Developer"}
+              {profile.title || "Full Stack Developer"} · Pune &amp; Navi Mumbai
             </motion.p>
 
-            {/* ABHISHEK GAIKWAD Display Title */}
-            <h1 className="text-4xl font-extrabold tracking-tight text-[var(--fg)] sm:text-6xl lg:text-7xl xl:text-[5rem] xl:leading-[1.02]">
-              <span className="block overflow-hidden pb-1">
+            {/* Executive Editorial Display Title */}
+            <h1 className="text-4xl font-bold tracking-[-0.03em] text-[var(--fg)] sm:text-5xl lg:text-6xl xl:text-[4.25rem] xl:leading-[1.06]">
+              <span className="block overflow-hidden pb-0.5">
                 <motion.span
                   key={`first-${introTrigger}`}
                   className="block"
@@ -366,13 +336,13 @@ export function HeroSection({ profile }: HeroSectionProps) {
                   />
                 </motion.span>
               </span>
-              <span className="block overflow-hidden pb-2">
+              <span className="block overflow-hidden pb-1.5">
                 <motion.span
                   key={`last-${introTrigger}`}
                   className={`block bg-gradient-to-r bg-clip-text text-transparent ${
                     isLight
-                      ? "from-[#2563eb] via-[#3b82f6] to-amber-500"
-                      : "from-[#60a5fa] via-[#3b82f6] to-amber-200/90"
+                      ? "from-[#2563eb] via-[#3b82f6] to-[#0284c7]"
+                      : "from-[#93c5fd] via-[#3b82f6] to-[#60a5fa]"
                   }`}
                   initial={
                     prefersReducedMotion ? false : { y: "105%", opacity: 0 }
@@ -393,8 +363,8 @@ export function HeroSection({ profile }: HeroSectionProps) {
               </span>
             </h1>
 
-            {/* Tagline */}
-            <motion.p
+            {/* Executive Tagline & Value Proposition */}
+            <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
@@ -402,47 +372,43 @@ export function HeroSection({ profile }: HeroSectionProps) {
                 delay: 0.3,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="mt-4 max-w-2xl text-lg font-medium tracking-tight text-[var(--fg-soft)] sm:text-2xl"
+              className="mt-4 max-w-xl space-y-2"
             >
-              &ldquo;Building Digital Experiences Through Code.&rdquo;
-            </motion.p>
+              <p className="text-lg font-semibold tracking-tight text-[var(--fg)] sm:text-xl">
+                Building digital experiences through clean, scalable code.
+              </p>
+              <p className="text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                Engineering enterprise web applications, RESTful APIs, and
+                modern user interfaces across Python, Java, and the MERN stack.
+              </p>
+            </motion.div>
 
-            {/* Animated Technology Pipeline */}
+            {/* Clean Tech Pill Strip */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.38 }}
-              className="mt-5 flex flex-wrap items-center gap-y-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/85 px-3.5 py-2.5 shadow-sm"
+              className="mt-5 flex max-w-xl flex-wrap items-center gap-1.5"
               aria-label="Core technologies"
             >
               {HERO_TECH_STACK.map((tech, idx) => {
                 const isActive = idx === activeTechIdx;
                 return (
-                  <span key={tech} className="inline-flex items-center">
-                    <button
-                      type="button"
-                      onClick={() => setActiveTechIdx(idx)}
-                      className={`rounded-md px-2 py-0.5 font-mono text-xs transition-colors sm:text-sm ${
-                        isActive
-                          ? "bg-[#3b82f6]/18 font-semibold text-[#3b82f6]"
-                          : "text-[var(--muted)] hover:text-[var(--fg)]"
-                      }`}
-                    >
-                      {tech}
-                    </button>
-                    {idx < HERO_TECH_STACK.length - 1 && (
-                      <span
-                        aria-hidden="true"
-                        className="mx-1 font-mono text-xs text-[var(--faint)]"
-                      >
-                        |
-                      </span>
-                    )}
-                  </span>
+                  <button
+                    key={tech}
+                    type="button"
+                    onClick={() => setActiveTechIdx(idx)}
+                    className={`rounded-lg border px-2.5 py-1 font-mono text-xs transition-all ${
+                      isActive
+                        ? "border-[#3b82f6]/50 bg-[#3b82f6]/15 font-semibold text-[#3b82f6] shadow-sm"
+                        : "border-[var(--line)] bg-[var(--surface)]/75 text-[var(--muted)] hover:border-[#3b82f6]/35 hover:text-[var(--fg)]"
+                    }`}
+                  >
+                    {tech}
+                  </button>
                 );
               })}
             </motion.div>
-
             {/* Primary Interactive CTAs */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
@@ -452,7 +418,7 @@ export function HeroSection({ profile }: HeroSectionProps) {
                 delay: 0.46,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="mt-8 flex flex-wrap items-center gap-3.5"
+              className="mt-6 flex flex-wrap items-center gap-3"
             >
               <Magnetic>
                 <a
@@ -461,11 +427,22 @@ export function HeroSection({ profile }: HeroSectionProps) {
                     e.preventDefault();
                     scrollToTarget("#projects");
                   }}
-                  className="inline-flex h-12 items-center gap-2.5 rounded-xl bg-[#3b82f6] px-6 text-sm font-semibold text-white shadow-[0_0_28px_-6px_rgba(59,130,246,0.7)] transition-colors hover:bg-[#2563eb] active:scale-[0.98]"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#3b82f6] px-5 text-sm font-semibold text-white shadow-[0_0_24px_-6px_rgba(59,130,246,0.65)] transition-colors hover:bg-[#2563eb] active:scale-[0.98]"
                 >
                   <span>View My Work</span>
                   <ArrowDownRight className="h-4 w-4" />
                 </a>
+              </Magnetic>
+
+              <Magnetic strength={0.22}>
+                <button
+                  type="button"
+                  onClick={() => setIsResumeOpen(true)}
+                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#3b82f6]/40 bg-[#3b82f6]/10 px-5 text-sm font-semibold text-[#3b82f6] transition-colors hover:bg-[#3b82f6] hover:text-white active:scale-[0.98]"
+                >
+                  <FileText className="h-4 w-4" />
+                  <span>View Resume</span>
+                </button>
               </Magnetic>
 
               <Magnetic>
@@ -475,22 +452,11 @@ export function HeroSection({ profile }: HeroSectionProps) {
                     e.preventDefault();
                     scrollToTarget("#about");
                   }}
-                  className="inline-flex h-12 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/90 px-6 text-sm font-semibold text-[var(--fg)] shadow-sm transition-colors hover:border-[#3b82f6]/60 hover:bg-[var(--surface-2)] active:scale-[0.98]"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/85 px-5 text-sm font-medium text-[var(--fg-soft)] shadow-sm transition-colors hover:border-[#3b82f6]/50 hover:text-[var(--fg)] active:scale-[0.98]"
                 >
                   <User className="h-4 w-4 text-[#3b82f6]" />
                   <span>About Me</span>
                 </a>
-              </Magnetic>
-
-              <Magnetic strength={0.22}>
-                <button
-                  type="button"
-                  onClick={() => setIsResumeOpen(true)}
-                  className="inline-flex h-12 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/75 px-5 text-sm font-medium text-[var(--fg-soft)] shadow-sm transition-colors hover:border-[#3b82f6]/60 hover:text-[var(--fg)] active:scale-[0.98]"
-                >
-                  <FileText className="h-4 w-4 text-[#3b82f6]" />
-                  <span>View Resume</span>
-                </button>
               </Magnetic>
             </motion.div>
 
@@ -499,7 +465,7 @@ export function HeroSection({ profile }: HeroSectionProps) {
               initial={prefersReducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5, delay: 0.54 }}
-              className="mt-7 flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-5"
+              className="mt-6 flex flex-wrap items-center gap-3"
             >
               <div className="flex items-center gap-2">
                 {profile.socialLinks?.github && (
@@ -531,46 +497,16 @@ export function HeroSection({ profile }: HeroSectionProps) {
                 {profile.socialLinks?.email && (
                   <Magnetic strength={0.3}>
                     <a
-                      href={`mailto:${profile.socialLinks.email}`}
-                      aria-label="Email"
+                      href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.socialLinks.email)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Send email to ${profile.socialLinks.email}`}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)]/90 text-[var(--fg-soft)] transition-colors hover:border-[#3b82f6]/50 hover:text-[var(--fg)]"
                     >
                       <Mail className="h-4 w-4" />
                     </a>
                   </Magnetic>
                 )}
-              </div>
-
-              <div className="ml-auto flex items-center gap-2">
-                {videoAvailable && (
-                  <button
-                    type="button"
-                    onClick={toggleHeroVideo}
-                    aria-label={
-                      isVideoPlaying
-                        ? "Pause background video"
-                        : "Play background video"
-                    }
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)]/80 px-3 font-mono text-[11px] text-[var(--fg-soft)] transition-colors hover:border-[#3b82f6]/60 hover:text-[var(--fg)]"
-                  >
-                    {isVideoPlaying ? (
-                      <Pause className="h-3 w-3 text-[#3b82f6]" />
-                    ) : (
-                      <Play className="h-3 w-3 text-[#3b82f6]" />
-                    )}
-                    <span>{isVideoPlaying ? "Pause Scene" : "Play Scene"}</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={replaySequence}
-                  aria-label="Replay intro sequence"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)]/80 px-3 font-mono text-[11px] text-[var(--fg-soft)] transition-colors hover:border-[#3b82f6]/60 hover:text-[var(--fg)]"
-                >
-                  <RotateCcw className="h-3 w-3 text-[#3b82f6]" />
-                  <span>Replay</span>
-                </button>
               </div>
             </motion.div>
           </motion.div>
@@ -595,14 +531,14 @@ export function HeroSection({ profile }: HeroSectionProps) {
                 ease: [0.22, 1, 0.36, 1],
               }}
               style={{ perspective: 1100 }}
-              className="relative mx-auto max-w-sm lg:max-w-md"
+              className="relative mx-auto max-w-[330px] sm:max-w-[365px] lg:max-w-[395px]"
             >
               {/* Static soft studio glow (no animated blur filter) */}
               <div
                 aria-hidden="true"
                 style={{
                   background:
-                    "radial-gradient(circle at center, rgba(59, 130, 246, 0.26) 0%, rgba(245, 158, 11, 0.08) 45%, transparent 72%)",
+                    "radial-gradient(circle at center, rgba(59, 130, 246, 0.24) 0%, rgba(245, 158, 11, 0.08) 45%, transparent 72%)",
                 }}
                 className="pointer-events-none absolute -inset-6 -z-10"
               />
@@ -626,13 +562,13 @@ export function HeroSection({ profile }: HeroSectionProps) {
                   }
                   className="group relative overflow-hidden rounded-3xl border border-[#3b82f6]/40 bg-[var(--surface)] p-2.5 shadow-[var(--shadow)] transition-colors hover:border-[#3b82f6]/70"
                 >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-[#09090b]">
+                  <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#09090b]">
                     <Image
                       src={profile.photoUrl}
                       alt={profile.name || "Abhishek Gaikwad"}
                       fill
                       priority
-                      sizes="(max-width: 768px) 90vw, 420px"
+                      sizes="(max-width: 768px) 90vw, 400px"
                       className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
                     />
 
@@ -669,32 +605,13 @@ export function HeroSection({ profile }: HeroSectionProps) {
                 </motion.div>
               </motion.div>
 
-              <div className="absolute -bottom-5 -left-4 z-20 hidden sm:block lg:-left-7">
+              <div className="absolute -left-5 -top-5 z-20 hidden sm:block">
                 <RotatingBadge />
               </div>
             </motion.div>
           </motion.div>
         </div>
       </div>
-
-      {/* 3. Animated Scroll Down Cue */}
-      <motion.button
-        type="button"
-        onClick={() => scrollToTarget("#about")}
-        aria-label="Scroll down to About section"
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.7 }}
-        className="group absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)]/85 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--fg-soft)] shadow-sm transition-colors hover:border-[#3b82f6]/60 hover:text-[var(--fg)]"
-      >
-        <span>Scroll Down</span>
-        <motion.span
-          animate={prefersReducedMotion ? undefined : { y: [0, 4, 0] }}
-          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <ArrowDown className="h-3.5 w-3.5 text-[#3b82f6]" />
-        </motion.span>
-      </motion.button>
 
       <ResumeModal
         isOpen={isResumeOpen}

@@ -33,7 +33,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
             </h2>
           </div>
           <p className="font-mono text-xs text-[var(--muted)]">
-            Interactive 3D showcase · {projects.length} projects
+            {projects.length} projects
           </p>
         </motion.div>
 

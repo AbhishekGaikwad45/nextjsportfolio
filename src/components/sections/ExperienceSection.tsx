@@ -98,7 +98,7 @@ export function ExperienceSection({
             </h2>
           </div>
           <p className="font-mono text-xs text-[var(--muted)]">
-            Interactive Developer I-Card · Tap badge to flip
+             Tap badge to flip
           </p>
         </div>
 
